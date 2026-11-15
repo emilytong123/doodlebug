@@ -1,0 +1,59 @@
+name: DoodleBug
+options:
+  bundleIdPrefix: com.emily
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: "56RSA49VKD"
+    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.0"
+
+targets:
+  DoodleBug:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: DoodleBug
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.emily.doodlebug
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: YES
+        SUPPORTS_MACCATALYST: NO
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+    info:
+      path: DoodleBug/Info.plist
+      properties:
+        CFBundleDisplayName: DoodleBug
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIViewControllerBasedStatusBarAppearance: true
+        NSCameraUsageDescription: DoodleBug uses your camera to lay a reference drawing over your paper so you can trace it.
+        NSPhotoLibraryUsageDescription: Pick a photo from your library to trace.
+        NSPhotoLibraryAddUsageDescription: Save your tracing references back to your photo library.
+        ITSAppUsesNonExemptEncryption: false
+
+schemes:
+  DoodleBug:
+    build:
+      targets:
+        DoodleBug: all
+    run:
+      config: Debug
+    archive:
+      config: Release

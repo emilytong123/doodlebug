@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0b0e14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DoodleBug" />
+  <meta name="description" content="Augmented Reality to help you turn doodles into art." />
+  <title>DoodleBug — AR Tracing</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="booting">
+
+  <!-- Live camera -->
+  <video id="camera" playsinline muted autoplay disablepictureinpicture></video>
+
+  <!-- Reference image overlay (screen-space) -->
+  <canvas id="overlay" aria-hidden="true"></canvas>
+
+  <!-- faint vignette so controls stay legible -->
+  <div class="scrim" aria-hidden="true"></div>
+
+  <!-- ─────────────────────────── Setup screen ─────────────────────────── -->
+  <section id="setup" class="setup" aria-label="Get started">
+    <div class="setup-card">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="5" y="5" width="38" height="38" rx="10" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M14 30c3.5-9 6.5-9 10-3s6.5 6 10-3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="17" cy="16.5" r="2.4" fill="currentColor"/>
+          <circle cx="31" cy="16.5" r="2.4" fill="currentColor"/>
+        </svg>
+        <h1>DoodleBug</h1>
+        <p class="tagline">Augmented Reality to help you turn doodles into art.</p>
+      </div>
+
+      <ol class="steps">
+        <li><div><strong><span class="initial">B</span>ring a reference image</strong><small>Choose a photo or take a new photo.</small></div></li>
+        <li><div><strong><span class="initial">U</span>ncover the image on your surface</strong><small>Point your camera at the surface you'll draw on.</small></div></li>
+        <li><div><strong><span class="initial">G</span>row your vision into reality</strong><small>Fit the outline to your surface, outline the image, then shade it in.</small></div></li>
+      </ol>
+
+      <div class="setup-actions">
+        <label class="btn primary" for="fileInput">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+          Choose a photo
+        </label>
+        <input id="fileInput" type="file" accept="image/*" hidden />
+        <button class="btn ghost" id="sampleBtn" type="button">Try a sample drawing</button>
+      </div>
+
+      <p id="setupError" class="setup-error" hidden></p>
+
+      <details class="tips">
+        <summary>Tips for clean tracing</summary>
+        <ul>
+          <li><strong>Use a stand.</strong> A tripod or phone holder keeps the overlay from drifting while you draw.</li>
+          <li><strong>Bright, even light.</strong> Overhead light works better than a lamp casting hard shadows.</li>
+          <li><strong>Tap the gold chevron</strong> at the top-left of the panel to tuck the controls away while you draw.</li>
+          <li><strong>Start with “Outline”.</strong> Switch to “Grayscale” for a desaturated photo and “Color” for the original.</li>
+          <li><strong>Add to Home Screen</strong> for a full-screen, app-like experience.</li>
+        </ul>
+      </details>
+
+      <p class="fineprint">Camera access needs a secure (https) connection. Images never leave your device.</p>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────── Tracing HUD ─────────────────────────── -->
+  <div id="hud" class="hud" hidden>
+    <header class="topbar">
+      <button class="icon-btn" id="closeBtn" type="button" aria-label="Close image">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+
+      <div class="mode-picker" role="radiogroup" aria-label="Display mode">
+        <button type="button" role="radio" data-mode="outline" aria-checked="true" class="active">Outline</button>
+        <button type="button" role="radio" data-mode="grayscale" aria-checked="false">Grayscale</button>
+        <button type="button" role="radio" data-mode="color" aria-checked="false">Color</button>
+      </div>
+
+      <button class="icon-btn" id="torchBtn" type="button" aria-label="Toggle flashlight" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" fill="none"><path d="M9 2h6l-1 6 3 4v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8l3-4-1-6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 16h8" stroke="currentColor" stroke-width="1.8"/></svg>
+      </button>
+    </header>
+
+    <div class="hint" id="hint">Drag to position · pinch to resize · twist to rotate</div>
+
+    <footer class="panel" id="panel">
+      <div class="panel-head">
+        <button class="collapse-btn" id="collapseBtn" type="button" aria-label="Minimize controls">
+          <svg viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="lock-state" id="lockState" hidden>Locked</span>
+      </div>
+
+      <div class="slider-row">
+        <span class="slider-label">Opacity</span>
+        <input id="opacityRange" type="range" min="10" max="100" value="85" aria-label="Opacity" />
+        <output id="opacityOut">85%</output>
+      </div>
+
+      <div class="slider-row" id="detailRow">
+        <span class="slider-label" id="detailLabel">Detail</span>
+        <input id="detailRange" type="range" min="0" max="100" value="55" aria-label="Detail" />
+        <output id="detailOut">55</output>
+      </div>
+
+      <div class="actions">
+        <button class="action" id="resetBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 0 2.3-5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 4v4.5h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Reset</span>
+        </button>
+        <button class="action" id="flipBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 4v16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2 3"/><path d="M9 7 4 12l5 5V7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m15 7 5 5-5 5V7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span>Flip</span>
+        </button>
+        <button class="action" id="lockBtn" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10.5" width="14" height="9.5" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span>Lock</span>
+        </button>
+      </div>
+    </footer>
+
+    <button class="reveal-btn" id="revealBtn" type="button" aria-label="Show controls" hidden>
+      <svg viewBox="0 0 24 24" fill="none"><path d="m6 14 6-6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- First-run alignment coach mark -->
+  <div id="toastWrap" hidden></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
