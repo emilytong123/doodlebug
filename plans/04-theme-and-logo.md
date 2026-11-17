@@ -17,7 +17,7 @@ Palette (all defined once in `Support/Theme.swift` and as CSS variables in
 | --- | --- | --- |
 | Royal blue | `#012d73` | Primary fills: Choose a photo, selected mode, brand surfaces |
 | Lifted blue | `#2d5aa0` | Thin rims/borders on blue fills (the base blue is dark) |
-| Salmon | `#e36f6d` | Interactive accents: selected action, sliders, step initials, Locked label |
+| Salmon | `#e36f6d` | Interactive accents: selected action, sliders, step initials, active Freeze/Lock icons |
 | Gold | `#f5b64e` | Third accent only: minimise/reveal chevrons, torch, small highlights |
 | Background | `#0b0e14` | Near-black with a navy cast |
 | Muted text | white 56% | Captions and secondary copy |

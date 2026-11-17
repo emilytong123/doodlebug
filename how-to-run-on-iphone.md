@@ -124,14 +124,21 @@ iOS blocks apps signed by a "new" developer until you say otherwise:
    need to wait for ARKit to "find a surface" first — the fallback places it where
    you are looking. The **Place** button does the same at screen centre.
 4. Fit it: drag with one finger, pinch to resize, twist to rotate. For fine
-   adjustments use the **circular arrow pad** in the panel (2 cm per tap).
+   adjustments use the **circular arrow pad** in the panel (2 cm per tap; the
+   arrows follow the screen, not the phone's heading).
 5. Use the sliders: **Opacity** down until you can see your pencil, **Detail**
    (or **Contrast** in Grayscale) to taste.
-6. Tap **Lock** in the top bar. The image stays put in the room, so you can slide
-   a sheet of paper underneath it — and no placement hint appears while locked.
-7. Minimise the panel with the **gold ⌄ chevron** for a clean view; the gold ⌃ at
-   the bottom-right brings it back. **?** in the top bar reopens this guide.
-8. Draw.
+6. Tap **Freeze** (snowflake) to keep the outline still in the room while you
+   slide a sheet of paper underneath it. Placement gestures pause until you
+   unfreeze.
+7. Tap **Lock** to pin the outline to the screen for drawing. The HUD tucks away
+   and only a small **Unlock** capsule stays; the live camera keeps showing
+   through it.
+8. Minimise the panel with the **gold ⌄ chevron** for a clean view; the gold ⌃ at
+   the bottom-right brings it back. **?** in the top bar opens the numbered guide.
+9. Draw. **Clear** lifts the picture off the canvas but keeps it loaded, so you
+   can tap the paper or press **Place** to put the same one back. Use the back
+   arrow to return home and choose a different picture.
 
 Tips: bright, even light; keep the phone still; the drawing stays put even when
 you move your head because it's anchored in 3D space.
@@ -173,12 +180,22 @@ Simulator instead — no signing, no Developer Mode, no cable:
 2. The trace screen shows a mock desk and paper with the real HUD and processed
    overlay, so you can drag, pinch, twist, nudge, lock and inspect every state.
 3. To skip the photo picker, edit the scheme (**Product → Scheme → Edit Scheme →
-   Run → Arguments**) and add `-demo` (or `-demo-placed`, `-demo-locked`). `-help`
-   opens the help sheet. Or launch from the command line:
+   Run → Arguments**) and add `-demo` (or `-demo-placed`, `-demo-frozen`,
+   `-demo-locked`, `-demo-cleared`, `-demo-spongebob`, `-demo-empty`). `-help`
+   opens the guide from Home; `-trace-help` opens it over the trace screen. Or
+   launch from the command line:
 
 ```sh
-xcrun simctl launch booted com.emily.doodlebug -demo-placed
+xcrun simctl launch booted com.emily.doodlebug -demo-spongebob -demo-placed
+xcrun simctl launch booted com.emily.doodlebug -demo-spongebob -demo-frozen
+xcrun simctl launch booted com.emily.doodlebug -demo-spongebob -demo-locked
+xcrun simctl launch booted com.emily.doodlebug -demo-spongebob -demo-cleared
 ```
+
+`-probe-camera` is a DEBUG-only on-device diagnostic: it logs every ARKit video
+format and whether the primary capture device exposes a zoom range. Launch it from
+Xcode's scheme arguments, or from the command line after installing a device
+build, then read the Xcode console or `log stream`.
 
 The Simulator's camera is not real, and AR world-tracking cannot be tested there.
 Anything about **finding the surface, drift, or sitting on real paper** needs the
@@ -240,7 +257,8 @@ and trace away. It overlays in screen space rather than anchoring to the paper i
 ## No Mac? Use the web version
 
 Everything above needs a Mac, because iOS apps must be signed by Xcode on macOS.
-The web app runs on any phone with Safari/Chrome and a camera, over HTTPS. It's
+The web app runs on any phone with Safari/Chrome and a camera, over HTTPS. It has
 the same three modes (Outline / Grayscale / Color), opacity, detail/contrast,
-drag/pinch/rotate, reset, flip, lock and minimise. See
+drag/pinch/rotate, reset, flip, lock and minimise. The iOS Freeze/Lock split and
+Clear/back changes have not been ported to the web build yet. See
 [`web/README.md`](web/README.md).

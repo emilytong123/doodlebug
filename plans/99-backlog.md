@@ -3,9 +3,30 @@
 Ideas that are deliberately **not** in this round, with enough design detail that
 they can be picked up later without re-deciding everything.
 
-## Snapshots and multiple projects
+## Home folders, projects, and resume sketch
 
-### Why it is hard today
+### Goal
+
+The home screen should eventually behave like a sketchbook shelf rather than a
+single "choose a photo" screen. The basic version does not need AR restoration:
+
+- **Folders** such as "Kitchen table", "Life drawing", or "Gift cards", with a
+  default "Unsorted" folder.
+- **Projects** inside a folder: thumbnail, name, source photo, mode/detail/
+  opacity/flip settings, and the last placement if it can be restored.
+- A **Continue sketching** card at the top for the most recently opened project,
+  even if it can only reopen approximately placed.
+- Create / rename / move / delete folders and projects; deleting a project also
+  deletes its source image, thumbnail, and any saved world map.
+- The trace screen's back arrow should return to the folder/project list, not
+  necessarily the root home screen, once that hierarchy exists.
+
+A low-risk first phase can persist images and settings without attempting to
+restore the AR world pose. Opening a project then drops into the normal Place
+flow. This is useful immediately and avoids pretending the overlay is exactly
+where it was before the app restarted.
+
+### Why AR resume is hard today
 
 There is no persistence layer at all. `AppModel` holds one `UIImage` and the
 AR controller holds one node. A "snapshot" is not just the processed image:
@@ -16,7 +37,7 @@ AR controller holds one node. A "snapshot" is not just the processed image:
    something relative to the session that produced them.
 4. The **ARWorldMap** for that session, or the image will not stay on the same
    patch of desk when the app restarts.
-5. Ideally the detected **plane extent**, so Reset has a sensible baseline.
+5. Ideally the detected **plane extent**, so Place/re-place has a sensible baseline.
 
 Saving (1)–(3) alone gives a gallery that can only be reopened *roughly* placed,
 which is worse than starting fresh. Reliable restoration needs an ARWorldMap and
@@ -28,8 +49,10 @@ a relocalisation flow ("move your phone around the desk to find your drawing").
 struct Project: Identifiable, Codable {
     let id: UUID
     var name: String
+    var folderID: UUID?
     var createdAt: Date
     var updatedAt: Date
+    var lastOpenedAt: Date?
     var mode: TraceMode
     var detail: Double
     var opacity: Double
@@ -39,6 +62,12 @@ struct Project: Identifiable, Codable {
     var sourceFile: String          // Projects/<id>/source.heic
     var worldMapFile: String?       // Projects/<id>/worldmap.arexperience
     var thumbnailFile: String       // Projects/<id>/thumb.jpg
+}
+
+struct ProjectFolder: Identifiable, Codable {
+    let id: UUID
+    var name: String
+    var sortOrder: Int
 }
 ```
 
@@ -73,6 +102,43 @@ folders on launch. No Core Data/SwiftData needed at this scale.
   first-class.
 - Free-account builds expire weekly; users may lose interest between sessions
   anyway.
+
+## Camera modes and zoom
+
+### What ARKit exposes
+
+A true 0.5× ultra-wide view is **not** exposed by ARKit world tracking. The world
+tracking session runs on the wide-angle camera; `supportedVideoFormats` only lists
+formats for that tracking camera. There is no supported "switch to ultra-wide"
+option that keeps plane detection and world anchors working.
+
+Two things are worth probing on the actual iPhone before designing UI:
+
+1. Whether `ARWorldTrackingConfiguration.configurableCaptureDeviceForPrimaryCamera`
+   is non-nil, and what `minAvailableVideoZoomFactor` /
+   `maxAvailableVideoZoomFactor` it reports.
+2. Whether setting a modest digital zoom (for example 2×) actually changes the
+   framing without degrading tracking or autofocus.
+
+The DEBUG `-probe-camera` flag logs both the supported video formats and the
+configurable primary camera. It is log-only so it can run on-device without
+changing the tracing experience.
+
+### Possible directions
+
+- **Digital zoom first**: if the configurable device exists, expose a small
+  `1× / 2×` control that sets `videoZoomFactor`. Be conservative; large zoom
+  factors reduce light and can make tracking less stable.
+- **Pinch-to-zoom camera**: reuse a two-finger gesture for camera zoom, but this
+  conflicts with the placement pinch gesture. Only consider it in locked drawing
+  mode, where placement gestures are off.
+- **2D non-AR fallback**: if a true ultra-wide framing is essential, add a
+  separate screen-space mode that uses `AVCaptureDevice` directly. It would lose
+  world anchoring and plane detection, so it is a different product mode, not a
+  camera toggle inside AR.
+- **Resolution/frame-rate choice**: `supportedVideoFormats` also exposes image
+  resolution and FPS. A lower-resolution high-FPS format may track better on
+  older phones; a higher-resolution format may make the outline crisper.
 
 ## Smaller items
 

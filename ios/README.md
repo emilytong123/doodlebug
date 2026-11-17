@@ -58,8 +58,14 @@ Launch arguments (DEBUG builds only):
 | --- | --- |
 | `-demo` | Skip the photo picker; open the trace screen with a generated reference |
 | `-demo-placed` | Same, with the overlay already placed |
-| `-demo-locked` | Same, placed and locked (checks that hints disappear) |
+| `-demo-frozen` | Same, placed and frozen (gestures paused) |
+| `-demo-locked` | Same, placed and locked (HUD hidden, Unlock capsule visible) |
+| `-demo-cleared` | Same, with the reference cleared from the canvas but still loaded |
+| `-demo-spongebob` | Use the bundled SpongeBob demo picture instead of the generated one |
+| `-demo-empty` | Trace screen with no reference image |
+| `-probe-camera` | Log ARKit video formats and the configurable camera zoom range |
 | `-help` | Open the How-to-use sheet from Home |
+| `-trace-help` | Open the How-to-use sheet over the trace screen |
 
 ```sh
 xcodebuild -project ios/DoodleBug.xcodeproj -scheme DoodleBug \
@@ -91,19 +97,29 @@ block in `project.yml` — edit the YAML, not the plist, then regenerate.
 - Tapping places/re-places at the tap point by raycasting estimated planes. If
   no plane is hit (or the tap misses), a gaze fallback intersects the camera's
   forward ray with an assumed desk ~30 cm below the camera, clamped to 0.3–1.0 m.
-- **Place** is always available and places at screen centre; **Reset** restores
-  the fit (position/scale/rotation) of the current placement, not the first one.
+- **Place** is always available and places at screen centre. **Clear** lifts the
+  outline off the canvas but keeps the picture loaded: the placement card changes
+  to "Reference cleared", and tapping the paper or pressing **Place** puts the
+  same picture back. The back arrow leaves tracing and clears the reference, which
+  is how you choose a different picture. A genuinely empty trace screen still
+  shows the "No reference image" card with library and camera buttons.
 - There is no `ARCoachingOverlayView`; the app shows its own "Point at your paper"
   card and removes it once the image is placed.
 - The node hierarchy is `container` (position / yaw / uniform scale) → `flipNode`
   (mirror) → `planeNode` (the `SCNPlane` with the image material).
-- Pan converts the screen-space drag into movement along the surface using the
-  camera's projected right/forward axes — no raycast required, so it works even
-  before a plane is detected. The circular pad in the sheet applies the same
-  movement in fixed 2 cm steps.
-- Lock lives in the top bar. While locked, the placement card and the "drag to
-  fit" toast are suppressed, and the pad is dimmed; no ARKit coaching UI exists
-  in the app at all.
+- Pan and the arrow pad are **screen-relative**: the controller projects the
+  outline to the view, unprojects the points 36 pt to its right and above onto
+  the table plane, and uses those world vectors as the movement axes. No raycast
+  is required, so it works even before a plane is detected. The pad applies the
+  same axes in fixed 2 cm steps.
+- **Freeze** and **Lock** sit next to each other in the top bar after placement.
+  Freeze is still world-anchored: it simply disables pan/pinch/rotate/tap so the
+  paper can move underneath the outline. Lock reparents the container under
+  `sceneView.pointOfView` using `inverse(cameraWorld) * overlayWorld`; unlock
+  restores the saved world transform. While locked, the live camera keeps
+  running, the HUD is hidden, and only a small **Unlock** capsule remains. No
+  placement card, fit toast, nudge pad, raycast or surface calculation runs in
+  drawing mode.
 - Material is `.constant` with alpha blending, `writesToDepthBuffer = false`, so
   the drawing floats above the paper instead of z-fighting with it.
 - Plane starts at 27 cm on its long side (~A4 width); pinch to fit your page.
@@ -111,10 +127,14 @@ block in `project.yml` — edit the YAML, not the plist, then regenerate.
 
 ### Pipeline (`ImageProcessing.swift`)
 
-**Outline**: upright/normalise → limit to 1800 px → blur 1.1 → mono → `CIEdges` →
-invert if the average is bright (polarity can flip per image) → contrast/threshold
-→ anti-aliased mask (0.85 px blur, 1.7 contrast) → `CIBlendWithMask` dark ink over
-transparent.
+**Outline**: upright/normalise → limit to 1800 px → flatten transparency over
+white → mono. Then two passes are combined with `CIMaximumCompositing`:
+(1) inverted luminance hard-thresholded at `0.88 - detail*0.34`, which keeps the
+source's actual dark lines; and (2) `CIEdges` (intensity `2.4 + detail*4.2`) with
+a small brightness lift, thresholded at `0.24 - detail*0.09`, which catches pale
+shapes with no dark border. The combined mask gets a 0.7 px blur + contrast
+1.45, then `CIBlendWithMask` draws dark ink over transparent. The outer pixel row
+is cropped to remove the `CIEdges` border fringe.
 
 **Grayscale**: `CIPhotoEffectMono` → `CIColorControls` with contrast 0.85–1.80
 (the slider becomes **Contrast**) and saturation 0. The reference stays a photo,
@@ -139,7 +159,12 @@ transition into AR is instant.
 - The overlay is a flat plane, so it won't follow a curved surface.
 - The reference is a fixed 27 cm plane until you pinch — it doesn't auto-scale to
   the detected page.
-- A locked image stays in the room; it does not follow the paper if the paper
-  moves. Unlock to re-fit.
+- A frozen image stays in the room; it does not follow the paper if the paper
+  moves. Unfreeze to re-fit, or lock to pin it to the screen.
+- Pixel-still Lock still depends on the device camera keeping the same field of
+  view and focus; autofocus changes can cause a tiny projection shift.
+- True 0.5× ultra-wide is not exposed by ARKit world tracking. The
+  `-probe-camera` flag logs what the device does expose; see
+  [`../plans/99-backlog.md`](../plans/99-backlog.md) for the camera-mode notes.
 - Snapshot / multi-project persistence is not built yet — see
   [`../plans/99-backlog.md`](../plans/99-backlog.md).

@@ -5,6 +5,11 @@ import UIKit
 /// A pretend reference photo used by the `-demo` launch argument, so the AR
 /// screen can be screenshotted and iterated on without picking a photo.
 enum DemoImage {
+    /// Bundled reference used by `-demo-spongebob` for on-device tracing tests.
+    static func spongebob() -> UIImage {
+        UIImage(named: "SpongebobDemo") ?? make()
+    }
+
     static func make() -> UIImage {
         let size = CGSize(width: 1200, height: 900)
         let renderer = UIGraphicsImageRenderer(size: size)

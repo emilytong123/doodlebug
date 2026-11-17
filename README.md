@@ -12,16 +12,22 @@ floats on top of it. Two builds of the same idea:
 
 ## What you get
 
-- **Outline** — clean edge lines, the default tracing mode.
+- **Outline** — clean line art: dark source lines plus soft edges for pale shapes.
 - **Grayscale** — the photo desaturated, with a Contrast slider for shading.
 - **Color** — the untouched photo for colour reference.
 - **Place, then fit** — tap the paper (or press **Place**) any time; drag, pinch
-  and twist to fit, or use the circular arrow pad for 2 cm nudges; **Reset**
-  restores the fit of the current placement.
-- **Lock** (top bar) — the image stays in the room while you slide a sheet of
-  paper underneath it. Placement hints disappear while locked.
+  and twist to fit, or use the circular arrow pad for 2 cm nudges that follow the
+  screen directions.
+- **Freeze** (top bar, snowflake) — the outline stays put in the room while you
+  slide the paper underneath it. Placement gestures pause until you unfreeze.
+- **Lock** (top bar) — the outline pins to the screen and the HUD tucks away, so
+  nothing nudges it while you draw. The camera stays live behind it; tap
+  **Unlock** to get the controls back.
+- **Clear** — lifts the picture off the canvas but keeps it loaded, so tapping
+  the paper or pressing **Place** puts the same one back. Use the back arrow to
+  return home and choose a different picture.
 - **Minimal controls** — a gold chevron minimises the panel, leaving one small
-  button to bring it back; **?** opens help.
+  button to bring it back; **?** opens a numbered walkthrough.
 - Everything is processed on the device. Nothing is uploaded.
 
 ## How it works
@@ -30,9 +36,13 @@ floats on top of it. Two builds of the same idea:
 2. Pick a mode: **Outline**, **Grayscale**, or **Color**.
 3. Point the camera at the surface you'll draw on.
 4. Tap the paper to place the outline, then drag / pinch / twist to fit it (the
-   circular pad nudges it up/down/left/right). Use **Opacity** so your pencil
-   still shows through; use **Lock** in the top bar before drawing.
-5. Draw. Tap the paper again to re-place, or **Reset** to undo a fit.
+   circular pad nudges it up/down/left/right, matching the screen). Use
+   **Opacity** so your pencil still shows through.
+5. Use **Freeze** to slide the paper under a still outline, then **Lock** to pin
+   the outline to the screen for drawing.
+6. Draw. Tap the paper again to re-place, press **Clear** to lift the picture off
+   the canvas (the same picture can go straight back), or use the back arrow to
+   choose a different one.
 
 A stand (or propped phone) plus even, overhead light gives the best result. On
 iOS the outline is anchored in 3D, so it stays on the page even as you move your
@@ -73,7 +83,11 @@ xcrun simctl launch booted com.emily.doodlebug -demo-placed
 ```
 
 `-demo` opens the trace screen with a sample image, `-demo-placed` also places it,
-`-demo-locked` shows the locked state, and `-help` opens the help sheet. See
+`-demo-frozen` shows the frozen state, `-demo-locked` shows drawing mode with its
+Unlock capsule, `-demo-cleared` shows the cleared-canvas card, and
+`-demo-spongebob` uses the bundled SpongeBob demo picture. `-demo-empty` shows the
+no-image state. `-help` / `-trace-help` open the help sheet from Home / the trace
+screen, and `-probe-camera` logs the ARKit camera formats and zoom range. See
 [plans/05-local-ui-iteration.md](plans/05-local-ui-iteration.md).
 
 ## Repo layout
@@ -102,7 +116,8 @@ plans/                  design notes for each feature round (+ backlog)
 
 Each feature round is documented before implementation in
 [`plans/`](plans/README.md): placement UX, modes, the minimal HUD, the palette and
-logo, local iteration, and a detailed backlog for snapshots/multiple projects.
+logo, local iteration, and a detailed backlog for folders/projects/resume sketch,
+camera modes, and other future work.
 
 ## Troubleshooting
 
@@ -119,6 +134,7 @@ after 7 days, just re-run).
 **iOS Simulator has no camera.** Correct — ARKit needs a real iPhone. The
 Simulator shows a mock desk and the real HUD so the UI can still be iterated.
 
-**Outlines are too busy / too sparse.** Drag **Detail** (lower = bolder, simpler
-lines). In Grayscale the same slider is **Contrast**. Blurry or low-contrast
-source photos give poor edges.
+**Outlines are too busy / too sparse.** Drag **Detail** (lower = only the darkest
+lines, higher = more shading). Outline combines the source's dark lines with a
+soft edge pass, so pale shapes on white paper still get a contour. Blurry or
+low-contrast source photos give broken lines.

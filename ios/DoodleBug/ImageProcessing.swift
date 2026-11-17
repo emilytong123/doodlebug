@@ -40,51 +40,66 @@ enum ImageProcessing {
 
     // MARK: - Filters
 
-    /// Clean line art drawn in dark ink on a transparent background.
+    /// Clean line art drawn in dark ink on a transparent background. Combines
+    /// the image's actual dark lines (so thin or low-contrast strokes survive)
+    /// with a soft edge pass (so pale shapes against white paper still show).
     private static func outline(_ image: UIImage, detail: Double) -> UIImage? {
         guard let base = CIImage(image: image) else { return nil }
         let extent = base.extent
         let d = CGFloat(min(max(detail, 0), 1))
 
-        // Soften first so camera grain doesn't turn into speckles.
-        let smoothed = base
-            .clampedToExtent()
-            .applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: 1.1])
+        // Treat transparency as white paper so cut-out PNGs don't get an edge
+        // around the canvas itself.
+        let white = CIImage(color: CIColor(red: 1, green: 1, blue: 1, alpha: 1))
             .cropped(to: extent)
-            .applyingFilter("CIPhotoEffectMono")
+        let flattened = base.applyingFilter("CISourceOverCompositing", parameters: [
+            kCIInputBackgroundImageKey: white
+        ])
+        let mono = flattened.applyingFilter("CIPhotoEffectMono")
 
-        // White edges on black. Some source images can invert the polarity, so
-        // normalise it — the mask below expects bright lines on a dark field.
+        // 1. Source lines that are already dark. This is what makes ink
+        //    outlines reliable even where the edge filter is weak.
+        let inverted = mono.applyingFilter("CIColorInvert")
+        let inkThreshold = Float(0.88 - d * 0.34) // 0.88 (darkest only) … 0.54
+        let inkMask = hardThreshold(inverted, value: inkThreshold)
+
+        // 2. Soft boundaries that are not dark-versus-light, such as a pale
+        //    character on white paper. A gentle lift keeps faint edges without
+        //    crushing mid-tones to black the way a strong contrast pass would.
+        let smoothed = mono
+            .clampedToExtent()
+            .applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: 1.0])
+            .cropped(to: extent)
         var edges = smoothed.applyingFilter("CIEdges", parameters: [
-            kCIInputIntensityKey: 2.0 + d * 6.0
+            kCIInputIntensityKey: 2.4 + d * 4.2
         ])
         if averageLuminance(of: edges) > 0.5 {
             edges = edges.applyingFilter("CIColorInvert")
         }
-
-        // Tighten the response, then hard-threshold into a mask.
-        let shaped = edges.applyingFilter("CIColorControls", parameters: [
-            kCIInputContrastKey: 2.2,
-            kCIInputBrightnessKey: -0.06,
+        let lifted = edges.applyingFilter("CIColorControls", parameters: [
+            kCIInputContrastKey: 1.0 + d * 0.6,
+            kCIInputBrightnessKey: 0.06,
             kCIInputSaturationKey: 0
         ])
-        let threshold = 0.30 + (1 - d) * 0.42
-        let hardMask = shaped.applyingFilter("CIColorThreshold", parameters: [
-            "inputThreshold": threshold
+        let edgeThreshold = Float(0.24 - d * 0.09) // 0.24 … 0.15
+        let edgeMask = hardThreshold(lifted, value: edgeThreshold)
+
+        // 3. Whichever detector found a pixel wins.
+        let combined = inkMask.applyingFilter("CIMaximumCompositing", parameters: [
+            kCIInputBackgroundImageKey: edgeMask
         ])
 
-        // The threshold is binary, which makes lines look jagged at an angle.
-        // A tiny blur + contrast restores anti-aliased edges without fattening them.
-        let mask = hardMask
+        // 4. Soften the hard threshold, then restore line weight.
+        let mask = combined
             .clampedToExtent()
-            .applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: 0.85])
+            .applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: 0.7])
             .cropped(to: extent)
             .applyingFilter("CIColorControls", parameters: [
-                kCIInputContrastKey: 1.7,
+                kCIInputContrastKey: 1.45,
                 kCIInputSaturationKey: 0
             ])
 
-        let ink = CIImage(color: CIColor(red: 0.065, green: 0.072, blue: 0.086, alpha: 1))
+        let ink = CIImage(color: CIColor(red: 0.055, green: 0.06, blue: 0.075, alpha: 1))
             .cropped(to: extent)
         let clear = CIImage(color: CIColor(red: 0, green: 0, blue: 0, alpha: 0))
             .cropped(to: extent)
@@ -94,7 +109,17 @@ enum ImageProcessing {
             kCIInputMaskImageKey: mask
         ])
 
-        return renderImage(result, extent: extent)
+        // CIEdges can leave a bright fringe on the outermost pixel row. Crop it
+        // away so the plane doesn't show a hard border around the drawing.
+        let cropped = extent.insetBy(dx: 1, dy: 1)
+        let outputExtent = cropped.width > 2 && cropped.height > 2 ? cropped : extent
+        return renderImage(result, extent: outputExtent)
+    }
+
+    private static func hardThreshold(_ image: CIImage, value: Float) -> CIImage {
+        image.applyingFilter("CIColorThreshold", parameters: [
+            "inputThreshold": value
+        ])
     }
 
     /// Desaturated photo with an adjustable contrast curve — the reference is

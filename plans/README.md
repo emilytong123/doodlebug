@@ -11,7 +11,7 @@ be read together — later plans assume the earlier ones.
 | [03-minimal-hud.md](03-minimal-hud.md) | The smallest control set that still does the job |
 | [04-theme-and-logo.md](04-theme-and-logo.md) | Royal blue + salmon + gold; the two-eyed mark |
 | [05-local-ui-iteration.md](05-local-ui-iteration.md) | Iterating UI without the phone/signing loop |
-| [99-backlog.md](99-backlog.md) | Snapshots and multiple projects (not built yet) |
+| [99-backlog.md](99-backlog.md) | Folders/projects/resume sketch and camera modes (not built yet) |
 
 ## Writing a new plan
 

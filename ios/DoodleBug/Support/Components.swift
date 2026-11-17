@@ -166,7 +166,7 @@ struct PanelAction: View {
 /* ───────────────────────── Nudge pad & compact actions ───────────────────────── */
 
 /// Circular four-way pad for fine placement. The arrows move the outline across
-/// the surface in fixed steps relative to the phone's current heading.
+/// the surface in fixed steps that match the directions on screen.
 struct NudgePad: View {
     var enabled = true
     let onNudge: (_ right: Int, _ away: Int) -> Void
@@ -269,14 +269,17 @@ struct SheetAction: View {
 struct HelpView: View {
     @Environment(\.dismiss) private var dismiss
 
-    private let tips: [(String, String, String)] = [
-        ("stand", "Prop up your phone", "A stand or tripod keeps the overlay perfectly still while you draw."),
-        ("light.max", "Light the paper evenly", "Overhead light or daylight avoids hard shadows and glare."),
-        ("viewfinder", "Place, then fit", "Tap the paper to drop the outline, then drag, pinch and twist. The arrow pad nudges it in small steps."),
-        ("circle.lefthalf.filled", "Outline, Grayscale, Color", "Outline gives clean lines, Grayscale a desaturated photo, Color the original."),
-        ("lock.fill", "Lock frees your paper", "The lock at the top freezes the outline in the room, so you can slide a sheet underneath it."),
-        ("chevron.down", "Minimise the panel", "The gold chevron at the top-left of the panel tucks the controls away."),
-        ("square.and.arrow.up", "Place it again", "Tap the paper, or press Place in the panel, to move the outline to a fresh spot."),
+    private let steps: [(icon: String, title: String, detail: String)] = [
+        ("photo.on.rectangle.angled", "Choose a reference image", "Pick what you want to sketch from your library, or take a new photo."),
+        ("iphone.gen3", "Point at the surface", "Hold or prop up your phone."),
+        ("viewfinder", "Place the image", "Tap the surface, or press Place."),
+        ("hand.draw", "Adjust the image", "Drag, pinch and twist, or use the arrow pad."),
+        ("snowflake", "Freeze the outline", "Use Freeze when you want to slide the paper underneath a still outline."),
+        ("lock.fill", "Lock for drawing", "The outline pins to the screen and the controls tuck away. Tap Unlock to get them back."),
+        ("circle.lefthalf.filled", "Pick a mode", "Outline gives clean lines, Grayscale a desaturated photo, Color the original."),
+        ("slider.horizontal.3", "Tune it", "Lower Opacity to see your pencil; adjust Detail or Contrast."),
+        ("chevron.down", "Minimize the panel", "The gold chevron tucks the controls away."),
+        ("trash", "Clear the canvas", "Removes the picture from the canvas but keeps it ready — tap or press Place to put it back. Use the back arrow to choose a different picture."),
     ]
 
     var body: some View {
@@ -291,20 +294,36 @@ struct HelpView: View {
                             .foregroundStyle(Theme.muted)
                     }
 
-                    ForEach(Array(tips.enumerated()), id: \.offset) { _, tip in
+                    ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                         HStack(alignment: .top, spacing: 13) {
-                            Image(systemName: tip.0)
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundStyle(Theme.salmon)
-                                .frame(width: 34, height: 34)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        .fill(Theme.salmon.opacity(0.12))
-                                )
+                            ZStack(alignment: .topTrailing) {
+                                Image(systemName: step.icon)
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .foregroundStyle(Theme.salmon)
+                                    .frame(width: 38, height: 38)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                            .fill(Theme.salmon.opacity(0.12))
+                                    )
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                            .strokeBorder(Theme.salmon.opacity(0.18), lineWidth: 1)
+                                    )
+
+                                Text("\(index + 1)")
+                                    .font(.system(size: 9, weight: .bold, design: .rounded))
+                                    .foregroundStyle(Theme.background)
+                                    .frame(width: 15, height: 15)
+                                    .background(Circle().fill(Theme.gold))
+                                    .overlay(Circle().strokeBorder(Theme.background, lineWidth: 2))
+                                    .offset(x: 5, y: -5)
+                            }
+                            .frame(width: 42, height: 42)
+
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(tip.1)
+                                Text(step.title)
                                     .font(.system(size: 15, weight: .semibold, design: .rounded))
-                                Text(tip.2)
+                                Text(step.detail)
                                     .font(.system(size: 13.5))
                                     .foregroundStyle(Theme.muted)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -330,7 +349,7 @@ struct HelpView: View {
             }
         }
         .preferredColorScheme(.dark)
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
         .presentationDragIndicator(.visible)
     }
 }
