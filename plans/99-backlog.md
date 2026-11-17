@@ -124,6 +124,19 @@ The DEBUG `-probe-camera` flag logs both the supported video formats and the
 configurable primary camera. It is log-only so it can run on-device without
 changing the tracing experience.
 
+### Probe result (iPhone 16 Plus, 2026-11-16)
+
+- Every world-tracking format is `AVCaptureDeviceTypeBuiltInWideAngleCamera`;
+  the phone offers 4K30/25/24, 1080p60/30 and 720p60/30. There is no ultra-wide
+  format in the ARKit list.
+- `configurableCaptureDeviceForPrimaryCamera` is non-nil and reports the
+  wide-angle camera, `videoZoomFactor = 1.0`, with an available zoom range of
+  `1.0...123.75`.
+- **Conclusion:** a 2× digital zoom is technically available, but it is a crop of
+  the wide-angle view, not a true 0.5× lens. The next step is a conservative
+  `1× / 2×` control and a tracing/autofocus test; do not expose the full 123×
+  range.
+
 ### Possible directions
 
 - **Digital zoom first**: if the configurable device exists, expose a small

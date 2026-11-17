@@ -163,8 +163,10 @@ transition into AR is instant.
   moves. Unfreeze to re-fit, or lock to pin it to the screen.
 - Pixel-still Lock still depends on the device camera keeping the same field of
   view and focus; autofocus changes can cause a tiny projection shift.
-- True 0.5× ultra-wide is not exposed by ARKit world tracking. The
-  `-probe-camera` flag logs what the device does expose; see
-  [`../plans/99-backlog.md`](../plans/99-backlog.md) for the camera-mode notes.
+- True 0.5× ultra-wide is not exposed by ARKit world tracking. On the iPhone
+  16 Plus, `-probe-camera` found only wide-angle formats; the configurable
+  primary camera does expose digital zoom (`1.0...123.75`), so a conservative 2×
+  control is possible next. See [`../plans/99-backlog.md`](../plans/99-backlog.md)
+  for the camera-mode notes.
 - Snapshot / multi-project persistence is not built yet — see
   [`../plans/99-backlog.md`](../plans/99-backlog.md).
