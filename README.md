@@ -11,6 +11,24 @@ same idea:
 | **Web app** | `web/` | Zero-install PWA — camera + overlay in Safari | Trying it in 30 seconds |
 | **iOS app** | `ios/` | SwiftUI + ARKit, true world tracking | Real tracing; the drawing stays on the paper when you move |
 
+## Screenshots
+
+The web build is shown below; the iOS build mirrors the same chooser, worksheet
+pages, palette, help and fullscreen preview.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/01-chooser.png" alt="DoodleBug feature chooser" width="320"><br><b>Feature chooser</b></td>
+    <td align="center"><img src="docs/screenshots/02-paint-map.png" alt="Paint by Numbers canvas map" width="320"><br><b>Canvas map</b></td>
+    <td align="center"><img src="docs/screenshots/03-palette.png" alt="Detected paint palette" width="320"><br><b>Palette page</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/04-help.png" alt="Paint by Numbers help" width="320"><br><b>Control guide</b></td>
+    <td align="center"><img src="docs/screenshots/05-fullscreen.png" alt="Fullscreen worksheet preview" width="320"><br><b>Fullscreen worksheet</b></td>
+    <td align="center"><img src="docs/screenshots/06-ar-start.png" alt="AR projection start page" width="320"><br><b>AR start</b></td>
+  </tr>
+</table>
+
 ## What you get
 
 - **Feature chooser** — a two-card home screen: Paint by Numbers and AR Image
