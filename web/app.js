@@ -13,6 +13,12 @@
     body: document.body,
     video: $('#camera'),
     overlay: $('#overlay'),
+    home: $('#home'),
+    openPaint: $('#openPaint'),
+    openAR: $('#openAR'),
+    paint: $('#paint'),
+    paintBack: $('#paintBackBtn'),
+    arBack: $('#arBackBtn'),
     setup: $('#setup'),
     setupError: $('#setupError'),
     file: $('#fileInput'),
@@ -43,6 +49,8 @@
   const INK = [23, 24, 28];
 
   const state = {
+    screen: 'home',        // 'home' | 'ar' | 'trace' | 'paint'
+    returnScreen: 'ar',    // where the AR back arrow should land
     source: null,          // HTMLCanvasElement at working size
     processed: null,       // HTMLCanvasElement used for drawing
     processedKey: '',
@@ -76,8 +84,23 @@
     }, ms);
   }
 
+  function showScreen(screen) {
+    state.screen = screen;
+    els.home.classList.toggle('hidden', screen !== 'home');
+    els.setup.classList.toggle('hidden', screen !== 'ar');
+    els.paint.classList.toggle('hidden', screen !== 'paint');
+    els.hud.hidden = screen !== 'trace';
+
+    if (screen !== 'trace') {
+      stopCamera();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, els.overlay.width, els.overlay.height);
+      window.scrollTo(0, 0);
+    }
+  }
+
   function showError(html) {
-    els.setup.classList.remove('hidden');
+    showScreen('ar');
     els.setupError.innerHTML = html;
     els.setupError.hidden = false;
   }
@@ -639,11 +662,17 @@
   els.collapse.addEventListener('click', () => setUiHidden(true));
   els.reveal.addEventListener('click', () => setUiHidden(false));
   els.torch.addEventListener('click', toggleTorch);
-  els.close.addEventListener('click', closeImage);
+  els.close.addEventListener('click', () => closeImage());
+
+  els.openPaint.addEventListener('click', () => showScreen('paint'));
+  els.openAR.addEventListener('click', () => showScreen('ar'));
+  els.paintBack.addEventListener('click', () => showScreen('home'));
+  els.arBack.addEventListener('click', () => closeImage('home'));
 
   /* ─────────────────────────── Session flow ─────────────────────────── */
 
-  async function openImage(bitmap) {
+  async function openImage(bitmap, origin = 'ar') {
+    state.returnScreen = origin === 'paint' ? 'paint' : 'ar';
     hideError();
     try {
       state.source = makeSource(bitmap);
@@ -665,8 +694,7 @@
       return;
     }
 
-    els.setup.classList.add('hidden');
-    els.hud.hidden = false;
+    showScreen('trace');
     els.body.classList.remove('booting');
     setUiHidden(false);
     requestAnimationFrame(() => { render(); });
@@ -694,7 +722,8 @@
       '<br><button class="btn ghost" style="margin-top:10px;height:42px" id="retryCamera" type="button">Try camera again</button>';
   }
 
-  function closeImage() {
+  function closeImage(destination) {
+    const target = destination || state.returnScreen || 'ar';
     stopCamera();
     pointers.clear();
     gesture = null;
@@ -707,8 +736,8 @@
     $('span', els.lock).textContent = 'Lock';
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, els.overlay.width, els.overlay.height);
-    els.hud.hidden = true;
-    els.setup.classList.remove('hidden');
+    state.returnScreen = 'ar';
+    showScreen(target);
     els.body.classList.remove('booting');
     setUiHidden(false);
     els.file.value = '';
@@ -758,8 +787,7 @@
       hideError();
       try {
         await startCamera();
-        els.setup.classList.add('hidden');
-        els.hud.hidden = false;
+        showScreen('trace');
         render();
       } catch (err) {
         showError(cameraHelp(err));
@@ -798,6 +826,11 @@
 
   function init() {
     els.body.classList.remove('booting');
+    showScreen('home');
+
+    if (window.DoodlePaint) {
+      window.DoodlePaint.setup({ onUseInAR: (canvas, origin) => openImage(canvas, origin) });
+    }
 
     if (!window.isSecureContext) {
       showError(

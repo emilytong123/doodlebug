@@ -2,8 +2,16 @@ import SwiftUI
 
 #if DEBUG
 
-#Preview("Home") {
-    HomeView(model: AppModel())
+#Preview("Chooser") {
+    ChooserView(model: AppModel())
+}
+
+#Preview("AR start") {
+    ARStartView(model: AppModel())
+}
+
+#Preview("Paint by Numbers") {
+    PaintByNumbersView(model: AppModel())
 }
 
 #Preview("Trace HUD") {

@@ -15,15 +15,26 @@ enum PlacementMode: Equatable {
     case locked
 }
 
+/// Keeps a Paint by Numbers edit alive while the AR overlay is open, so the
+/// back arrow can return to the exact image and settings the user was adjusting.
+struct PaintByNumbersSession {
+    let source: UIImage
+    let options: PaintByNumbersOptions
+    let result: PaintByNumbersResult?
+}
+
 @MainActor
 final class AppModel: ObservableObject {
 
     enum Screen: Equatable {
-        case home
+        case chooser
+        case home          // AR Image Projection start page
         case trace
+        case paintByNumbers
     }
 
-    @Published var screen: Screen = .home
+    @Published var screen: Screen = .chooser
+    @Published var paintSession: PaintByNumbersSession?
     @Published private(set) var sourceImage: UIImage?
     @Published private(set) var renderImage: UIImage?
     @Published private(set) var isProcessing = false
@@ -65,6 +76,7 @@ final class AppModel: ObservableObject {
     let ar = ARSceneController()
 
     private var processTask: Task<Void, Never>?
+    private var returnsToPaintAfterTrace = false
 
     init() {
         #if DEBUG
@@ -82,10 +94,41 @@ final class AppModel: ObservableObject {
         if arguments.contains("-demo-empty") {
             screen = .trace
         }
+        // `-demo-paint` opens the Paint by Numbers editor with no image loaded.
+        if arguments.contains("-demo-paint") {
+            screen = .paintByNumbers
+        }
         #endif
     }
 
     // MARK: - Session flow
+
+    func showChooser() {
+        processTask?.cancel()
+        processTask = nil
+        returnsToPaintAfterTrace = false
+        screen = .chooser
+    }
+
+    func showARStart() {
+        returnsToPaintAfterTrace = false
+        screen = .home
+    }
+
+    func showPaintByNumbers() {
+        screen = .paintByNumbers
+    }
+
+    func savePaintSession(source: UIImage, options: PaintByNumbersOptions, result: PaintByNumbersResult?) {
+        paintSession = PaintByNumbersSession(source: source, options: options, result: result)
+    }
+
+    /// Opens the AR overlay from the Paint by Numbers editor and remembers where
+    /// the AR back arrow should land.
+    func beginFromPaint(with image: UIImage) {
+        returnsToPaintAfterTrace = true
+        begin(with: image)
+    }
 
     func begin(with image: UIImage) {
         let prepared = ImageProcessing.prepared(image)
@@ -109,6 +152,8 @@ final class AppModel: ObservableObject {
     }
 
     func close() {
+        let returnToPaint = returnsToPaintAfterTrace && paintSession != nil
+        returnsToPaintAfterTrace = false
         processTask?.cancel()
         processTask = nil
         placementMode = .editing
@@ -118,7 +163,7 @@ final class AppModel: ObservableObject {
         renderImage = nil
         isProcessing = false
         showUI = true
-        screen = .home
+        screen = returnToPaint ? .paintByNumbers : .home
     }
 
     func pauseCamera() {

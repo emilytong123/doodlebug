@@ -26,18 +26,71 @@
   <!-- faint vignette so controls stay legible -->
   <div class="scrim" aria-hidden="true"></div>
 
-  <!-- ─────────────────────────── Setup screen ─────────────────────────── -->
-  <section id="setup" class="setup" aria-label="Get started">
-    <div class="setup-card">
+  <!-- ─────────────────────────── Feature chooser ─────────────────────────── -->
+  <section id="home" class="setup home" aria-label="Choose a feature">
+    <div class="setup-card wide">
       <div class="brand">
         <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
           <rect x="5" y="5" width="38" height="38" rx="10" stroke="currentColor" stroke-width="2.5"/>
-          <path d="M14 30c3.5-9 6.5-9 10-3s6.5 6 10-3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-          <circle cx="17" cy="16.5" r="2.4" fill="currentColor"/>
+          <path d="M14 28C19 28 29 36 34 36" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="17" cy="16.5" r="2.4" fill="currentColor"/>
           <circle cx="31" cy="16.5" r="2.4" fill="currentColor"/>
         </svg>
         <h1>DoodleBug</h1>
         <p class="tagline">Augmented Reality to help you turn doodles into art.</p>
+      </div>
+
+      <div class="feature-grid">
+        <button class="feature-card" id="openPaint" type="button">
+          <span class="feature-icon blue" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <rect x="5" y="5" width="38" height="38" rx="10" stroke="currentColor" stroke-width="2.5"/>
+              <circle cx="17" cy="16.5" r="2.4" fill="currentColor"/>
+              <circle cx="31" cy="16.5" r="2.4" fill="currentColor"/>
+            </svg>
+          </span>
+          <strong>Paint by Numbers</strong>
+          <small>Turn any image into a paint by numbers template.</small>
+          <span class="bug-list">
+            <span><b>B</b>reak the picture into blocks and outlines</span>
+            <span><b>U</b>ncover the main hex/RGB colors</span>
+            <span><b>G</b>rid it to your canvas, then save or send to AR</span>
+          </span>
+        </button>
+
+        <button class="feature-card" id="openAR" type="button">
+          <span class="feature-icon blue" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <rect x="5" y="5" width="38" height="38" rx="10" stroke="currentColor" stroke-width="2.5"/>
+              <path d="M14 28C19 28 29 36 34 36" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                          </svg>
+          </span>
+          <strong>AR Image Projection</strong>
+          <small>Get an AR image overlay on your canvas.</small>
+          <span class="bug-list">
+            <span><b>B</b>ring a reference image</span>
+            <span><b>U</b>ncover the image on your surface</span>
+            <span><b>G</b>row your vision into reality</span>
+          </span>
+        </button>
+      </div>
+
+      <p class="fineprint">Everything is processed on this device. Nothing is uploaded.</p>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────── Setup screen ─────────────────────────── -->
+  <section id="setup" class="setup hidden" aria-label="Get started">
+    <div class="setup-card">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="5" y="5" width="38" height="38" rx="10" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M14 28C19 28 29 36 34 36" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="17" cy="16.5" r="2.4" fill="currentColor"/>
+          <circle cx="31" cy="16.5" r="2.4" fill="currentColor"/>
+        </svg>
+        <h1>DoodleBug</h1>
+        <p class="tagline">AR Projection Page</p>
       </div>
 
       <ol class="steps">
@@ -47,6 +100,7 @@
       </ol>
 
       <div class="setup-actions">
+        <button class="btn ghost small" id="arBackBtn" type="button">← Features</button>
         <label class="btn primary" for="fileInput">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
           Choose a photo
@@ -71,6 +125,139 @@
       <p class="fineprint">Camera access needs a secure (https) connection. Images never leave your device.</p>
     </div>
   </section>
+
+  <!-- ─────────────────────────── Paint by Numbers ─────────────────────────── -->
+  <section id="paint" class="setup paint hidden" aria-label="Paint by Numbers">
+    <div class="setup-card wide paint-card">
+      <div class="paint-head">
+        <button class="btn ghost small" id="paintBackBtn" type="button">← Features</button>
+        <div>
+          <h1>Paint by Numbers</h1>
+          <p class="tagline">Turn any image into a paint by numbers template.</p>
+        </div>
+        <button class="btn ghost small" id="paintFullscreenBtn" type="button" disabled>⤢ Fullscreen</button>
+      </div>
+
+      <div class="paint-page-nav" aria-label="Paint by Numbers pages">
+        <button class="btn ghost small" id="paintPrevPage" type="button" aria-label="Previous page">←</button>
+        <span id="paintPageLabel">Palette</span>
+        <button class="btn ghost small" id="paintNextPage" type="button" aria-label="Next page">→</button>
+      </div>
+
+      <div id="paintPageGrid" class="paint-page">
+        <div class="paint-layout">
+          <div class="paint-preview-wrap">
+            <canvas id="paintPreview" aria-label="Paint by numbers map preview"></canvas>
+            <p id="paintStatus" class="paint-status">Choose an image to start.</p>
+          </div>
+
+          <div class="paint-controls">
+            <label class="btn primary" for="paintFile">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+              Choose an image
+            </label>
+            <input id="paintFile" type="file" accept="image/*" hidden />
+
+            <div class="paint-row">
+              <label>Canvas width <input id="paintWidth" type="number" min="1" step="0.5" value="30" /></label>
+              <label>Canvas height <input id="paintHeight" type="number" min="1" step="0.5" value="40" /></label>
+              <label>Unit
+                <select id="paintUnit"><option value="cm">cm</option><option value="in">in</option></select>
+              </label>
+            </div>
+
+            <div class="paint-row">
+              <label>Map
+                <select id="paintStyle"><option value="grid">Grid</option><option value="freeform">Freeform</option></select>
+              </label>
+              <label>Colors <input id="paintColors" type="number" min="2" max="16" step="1" value="8" /></label>
+              <label>Smoothing <input id="paintSmoothing" type="number" min="0" max="3" step="1" value="1" /></label>
+            </div>
+
+            <div class="paint-row" id="paintGridRow">
+              <label>Columns <input id="paintColumns" type="number" min="0" max="80" step="1" value="25" /></label>
+              <label>Rows <input id="paintRows" type="number" min="0" max="80" step="1" value="25" /></label>
+            </div>
+
+            <div class="paint-checks">
+              <label><input id="paintIgnoreBg" type="checkbox" checked /> Ignore near-white background</label>
+              <label><input id="paintGridLines" type="checkbox" checked /> Ruler grid lines</label>
+              <label><input id="paintFills" type="checkbox" checked /> Light color fills</label>
+              <label><input id="paintNumbers" type="checkbox" checked /> Region numbers</label>
+            </div>
+
+            <div class="paint-actions">
+              <button class="btn primary" id="paintUseArBtn" type="button" disabled>Open overlay in AR</button>
+              <button class="btn ghost" id="paintSaveBtn" type="button" disabled>Save PNG</button>
+              <button class="btn ghost" id="paintSaveArBtn" type="button" disabled>Save AR overlay</button>
+            </div>
+            <p id="paintError" class="setup-error" hidden></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="paintPagePalette" class="paint-page hidden">
+        <p class="paint-status">These colors are also printed on the saved worksheet.</p>
+        <div id="paintPalette" class="paint-palette" aria-label="Detected palette"></div>
+      </div>
+
+      <div class="paint-bottom">
+        <button class="btn ghost small" id="paintHelpBtn" type="button">How to use Paint by Numbers</button>
+        <p class="fineprint">Everything is analyzed on this device. No image is uploaded.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────── Paint by Numbers help ─────────────────── -->
+  <div id="paintHelp" class="modal hidden" role="dialog" aria-modal="true" aria-label="How to use Paint by Numbers">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>How to use Paint by Numbers</h2>
+        <button class="icon-btn" id="paintHelpClose" type="button" aria-label="Close help">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="lead">Turn any image into a paint by numbers template.</p>
+        <h3>The three steps</h3>
+        <ol class="help-list">
+          <li><b>B</b><span><strong>Break the picture into blocks and outlines</strong><small>Choose an image, then pick a grid or freeform map.</small></span></li>
+          <li><b>U</b><span><strong>Uncover the main hex/RGB colors</strong><small>DoodleBug numbers the colors. The palette page shows their hex and RGB values.</small></span></li>
+          <li><b>G</b><span><strong>Grid it to your canvas, then save or send to AR</strong><small>Set your canvas size, save the worksheet, or project the overlay.</small></span></li>
+        </ol>
+        <h3>Every control</h3>
+        <ul class="help-grid">
+          <li><strong>Choose an image</strong><small>Pick any photo from your library. Nothing is uploaded.</small></li>
+          <li><strong>Canvas width / height / unit</strong><small>Sets the worksheet proportions. Square and rectangular canvases both work; the image is centered without stretching.</small></li>
+          <li class="with-icon">
+            <span class="help-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20V6.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 4v13.5M15 6.5V20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <span class="help-copy"><strong>Map style</strong><small>Grid makes even cells. Freeform follows the actual colored shapes in the picture.</small></span>
+          </li>
+          <li><strong>Colors</strong><small>How many paint colors to look for. Fewer is simpler; more adds detail.</small></li>
+          <li><strong>Ignore near-white background</strong><small>Skips nearly white pixels so a bright background does not become one large region.</small></li>
+          <li class="with-icon">
+            <span class="help-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <span class="help-copy"><strong>Columns / Rows</strong><small>Divide the image in grid mode. The default is 25 × 25. Set either to 0 to auto-detect it.</small></span>
+          </li>
+          <li><strong>Region smoothing</strong><small>Cleans up tiny speckles. Raise it if the map looks noisy.</small></li>
+          <li><strong>Ruler grid lines</strong><small>Faint gold guide lines that help you line up cells while painting.</small></li>
+          <li><strong>Light color fills</strong><small>Adds a translucent wash of each detected color inside its cell or region so you can see which paint number goes where. Turn it off for a clean line-only map.</small></li>
+          <li><strong>Region numbers</strong><small>Prints the palette number inside each cell or region.</small></li>
+          <li><strong>Palette arrows</strong><small>Use ← and → above the preview to open the page named in the middle: Palette or Canvas map. The palette is always printed on the saved PNG.</small></li>
+          <li><strong>Save PNG</strong><small>Saves the numbered map and palette legend together.</small></li>
+          <li><strong>Open overlay in AR</strong><small>Projects the outline onto your surface. The back arrow returns here with your settings and image intact.</small></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────── Fullscreen worksheet preview ─────────────────── -->
+  <div id="paintFullscreen" class="fullscreen-preview hidden" role="dialog" aria-modal="true" aria-label="Fullscreen worksheet">
+    <button class="btn ghost small" id="paintFullscreenClose" type="button">Done</button>
+    <canvas id="paintFullscreenCanvas" aria-label="Fullscreen worksheet image"></canvas>
+  </div>
 
   <!-- ─────────────────────────── Tracing HUD ─────────────────────────── -->
   <div id="hud" class="hud" hidden>
@@ -139,6 +326,7 @@
   <!-- First-run alignment coach mark -->
   <div id="toastWrap" hidden></div>
 
+  <script src="./paint.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

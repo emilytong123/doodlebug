@@ -3,7 +3,7 @@ import PhotosUI
 import UIKit
 import AVFoundation
 
-struct HomeView: View {
+struct ARStartView: View {
     @ObservedObject var model: AppModel
 
     @State private var pickerItem: PhotosPickerItem?
@@ -16,6 +16,7 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 28) {
+                homeLink
                 header
                 steps
                 actions
@@ -72,6 +73,15 @@ struct HomeView: View {
 
     // MARK: - Sections
 
+    private var homeLink: some View {
+        HStack {
+            GlassIconButton(systemName: "chevron.left", label: "Back to feature chooser") {
+                withAnimation(.easeInOut(duration: 0.22)) { model.showChooser() }
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
     private var header: some View {
         VStack(spacing: 18) {
             Image("BrandMark")
@@ -89,7 +99,7 @@ struct HomeView: View {
                     .font(.system(size: 38, weight: .bold, design: .rounded))
                     .tracking(-0.8)
 
-                Text("Augmented Reality to help you\nturn doodles into art.")
+                Text("AR Projection Page")
                     .font(.system(size: 15.5))
                     .foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.center)

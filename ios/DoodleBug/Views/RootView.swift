@@ -8,11 +8,18 @@ struct RootView: View {
         ZStack {
             Theme.background.ignoresSafeArea()
 
-            if model.screen == .trace {
+            switch model.screen {
+            case .chooser:
+                ChooserView(model: model)
+                    .transition(.opacity)
+            case .home:
+                ARStartView(model: model)
+                    .transition(.opacity)
+            case .trace:
                 TraceView(model: model)
                     .transition(.opacity)
-            } else {
-                HomeView(model: model)
+            case .paintByNumbers:
+                PaintByNumbersView(model: model)
                     .transition(.opacity)
             }
         }
