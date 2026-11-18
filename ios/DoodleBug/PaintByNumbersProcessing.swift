@@ -81,8 +81,8 @@ struct PaintByNumbersOptions: Equatable {
     var colorCount: Int = 8
     var ignoreBackground: Bool = true
     var style: MapStyle = .grid
-    var gridColumns: Int = 25      // 0 = auto-detect when explicitly chosen
-    var gridRows: Int = 25
+    var gridColumns: Int = 50      // 0 = auto-detect when explicitly chosen
+    var gridRows: Int = 50
     var smoothing: Int = 1
     var showGridLines: Bool = true
     var showFills: Bool = true

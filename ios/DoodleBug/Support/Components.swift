@@ -371,7 +371,7 @@ struct PaintHelpView: View {
         ("map", "Map style", "Grid makes evenly spaced cells. Freeform follows the actual colored regions in the picture."),
         ("paintpalette", "Colors", "Sets how many paint colors DoodleBug looks for. Fewer colors make a simpler worksheet; more colors add detail."),
         ("wand.and.stars", "Ignore near-white background", "Skips nearly white pixels so a white page or bright background does not become a huge paint region."),
-        ("square.grid.3x3", "Columns and Rows", "Grid mode uses these to divide the picture. The default is 25 × 25. Set either value to 0 to let DoodleBug detect it from the picture."),
+        ("square.grid.3x3", "Columns and Rows", "Grid mode uses these to divide the picture. The default is 50 × 50. Set either value to 0 to let DoodleBug detect it from the picture."),
         ("slider.horizontal.3", "Region smoothing", "Cleans up tiny speckles. Raise it if the map looks noisy; lower it to keep more detail."),
         ("ruler", "Ruler grid lines", "Draws faint gold guide lines over the worksheet. They help you line up cells while painting."),
         ("circle.lefthalf.filled", "Light color fills", "Adds a translucent wash of each detected color inside its cell or region so you can see which paint number goes where. Turn it off for a clean, line-only map."),
