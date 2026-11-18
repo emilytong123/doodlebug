@@ -147,10 +147,11 @@ enum PaintByNumbersProcessor {
             canvas: canvas
         )
 
-        // Freeform uses the same line-art pass as AR tracing, so thin source
-        // strokes and pale shape edges survive the palette simplification.
+        // Freeform uses a gradient-only detail pass. The AR Outline filter turns
+        // whole dark source regions into solid ink, which buries the colour
+        // fills and numbers in a printed worksheet.
         let sourceOutline = options.style == .freeform
-            ? ImageProcessing.render(source: working, mode: .outline, detail: 0.55)
+            ? freeformDetail(source: working)
             : nil
 
         let worksheet = renderWorksheet(
@@ -828,21 +829,21 @@ enum PaintByNumbersProcessor {
             // image over X while the grid path stayed upright.
             if includeFills, let fill = image(from: labels, width: workWidth, height: workHeight, palette: palette) {
                 context.interpolationQuality = .low
-                context.setAlpha(0.48)
+                context.setAlpha(0.55)
                 fill.draw(in: destination)
                 context.setAlpha(1)
             }
             if let edges = outlineImage(labels: labels, width: workWidth, height: workHeight) {
                 context.interpolationQuality = .low
-                context.setAlpha(0.28)
+                context.setAlpha(0.22)
                 edges.draw(in: destination)
                 context.setAlpha(1)
             }
-            // The AR outline pass keeps the source's own thin strokes and pale
-            // edges, so the result reads as line art before the colour numbers.
+            // Gradient-only source detail keeps thin strokes and pale edges
+            // without turning dark source areas into solid black regions.
             if let sourceOutline {
                 context.interpolationQuality = .high
-                context.setAlpha(0.92)
+                context.setAlpha(0.42)
                 sourceOutline.draw(in: destination)
                 context.setAlpha(1)
             }
@@ -864,7 +865,11 @@ enum PaintByNumbersProcessor {
                         width: size,
                         height: size
                     )
-                    drawNumber(region.label + 1, in: rect, colour: PaintInk.dark)
+                    let text = region.label >= 0 && region.label < palette.count
+                        ? palette[region.label].contrastingText
+                        : PaintInk.dark
+                    let halo: UIColor = text.isEqual(PaintInk.dark) ? .white : PaintInk.dark
+                    drawNumber(region.label + 1, in: rect, colour: text, halo: halo)
                 }
             }
         }
@@ -899,7 +904,8 @@ enum PaintByNumbersProcessor {
     private static func drawNumber(
         _ number: Int,
         in rect: CGRect,
-        colour: UIColor
+        colour: UIColor,
+        halo: UIColor? = nil
     ) {
         guard rect.width >= 24, rect.height >= 22 else { return }
         let size = min(17, max(9, min(rect.width, rect.height) * 0.42))
@@ -909,7 +915,8 @@ enum PaintByNumbersProcessor {
             size: size,
             weight: .bold,
             colour: colour,
-            centred: true
+            centred: true,
+            halo: halo
         )
     }
 
@@ -919,13 +926,18 @@ enum PaintByNumbersProcessor {
         size: CGFloat,
         weight: UIFont.Weight,
         colour: UIColor,
-        centred: Bool = false
+        centred: Bool = false,
+        halo: UIColor? = nil
     ) {
         let font = UIFont.systemFont(ofSize: size, weight: weight)
-        let attributes: [NSAttributedString.Key: Any] = [
+        var attributes: [NSAttributedString.Key: Any] = [
             .font: font,
             .foregroundColor: colour,
         ]
+        if let halo {
+            attributes[.strokeColor] = halo
+            attributes[.strokeWidth] = 2.2
+        }
         let string = NSString(string: text)
         let textSize = string.size(withAttributes: attributes)
         let origin = centred
@@ -992,10 +1004,73 @@ enum PaintByNumbersProcessor {
         return image(from: pixels, width: width, height: height)
     }
 
+    /// Thin Sobel-style source detail for freeform maps. Unlike AR Outline this
+    /// never fills dark source areas with ink — only local luminance changes
+    /// become lines, so palette colours and numbers stay visible underneath.
+    private static func freeformDetail(source: UIImage) -> UIImage? {
+        guard let sampled = pixelsOf(source) else { return nil }
+        let width = sampled.width
+        let height = sampled.height
+        let count = width * height
+
+        var grey = [Float](repeating: 0, count: count)
+        for i in 0..<count {
+            let p = i * 4
+            grey[i] = 0.299 * Float(sampled.data[p])
+                + 0.587 * Float(sampled.data[p + 1])
+                + 0.114 * Float(sampled.data[p + 2])
+        }
+
+        var values = grey
+        var scratch = [Float](repeating: 0, count: count)
+        for _ in 0..<2 {
+            for y in 0..<height {
+                let row = y * width
+                for x in 0..<width {
+                    let l = x > 0 ? values[row + x - 1] : values[row + x]
+                    let r = x + 1 < width ? values[row + x + 1] : values[row + x]
+                    scratch[row + x] = (l + values[row + x] + r) / 3
+                }
+            }
+            for y in 0..<height {
+                let row = y * width
+                for x in 0..<width {
+                    let u = y > 0 ? scratch[row - width + x] : scratch[row + x]
+                    let d = y + 1 < height ? scratch[row + width + x] : scratch[row + x]
+                    values[row + x] = (u + scratch[row + x] + d) / 3
+                }
+            }
+        }
+
+        var pixels = [UInt8](repeating: 0, count: count * 4)
+        let threshold: Float = 55
+        let span: Float = 46
+        for y in 1..<max(1, height - 1) {
+            let row = y * width
+            for x in 1..<max(1, width - 1) {
+                let i = row + x
+                let tl = values[i - width - 1], tc = values[i - width], tr = values[i - width + 1]
+                let ml = values[i - 1], mr = values[i + 1]
+                let bl = values[i + width - 1], bc = values[i + width], br = values[i + width + 1]
+                let gx = (tr + 2 * mr + br) - (tl + 2 * ml + bl)
+                let gy = (bl + 2 * bc + br) - (tl + 2 * tc + tr)
+                let magnitude = sqrt(gx * gx + gy * gy) / 4
+                let strength = min(1, max(0, (magnitude - threshold) / span))
+                guard strength > 0 else { continue }
+                let p = i * 4
+                pixels[p] = 23
+                pixels[p + 1] = 24
+                pixels[p + 2] = 28
+                pixels[p + 3] = UInt8((pow(strength, 0.85) * 255).rounded())
+            }
+        }
+        return image(from: pixels, width: width, height: height)
+    }
+
     private static func regions(labels: [Int], width: Int, height: Int) -> [RegionInfo] {
         var visited = [Bool](repeating: false, count: labels.count)
         var result: [RegionInfo] = []
-        let minimum = max(6, labels.count / 900)
+        let minimum = max(6, labels.count / 1600)
 
         for start in 0..<labels.count where !visited[start] && labels[start] >= 0 {
             let label = labels[start]
@@ -1029,7 +1104,7 @@ enum PaintByNumbersProcessor {
                 )
             }
         }
-        return result.sorted { $0.area > $1.area }.prefix(300).map { $0 }
+        return result.sorted { $0.area > $1.area }.prefix(600).map { $0 }
     }
 
     private static func neighbours(of index: Int, width: Int, height: Int) -> [Int] {

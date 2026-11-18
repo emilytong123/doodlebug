@@ -677,21 +677,22 @@
       }
     } else {
       if (includeFills) {
-        ctx.globalAlpha = 0.48;
+        ctx.globalAlpha = 0.55;
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'low';
         ctx.drawImage(labelImage(labels, w, h, palette), dest.x, dest.y, dest.width, dest.height);
         ctx.globalAlpha = 1;
       }
       ctx.imageSmoothingEnabled = false;
-      ctx.globalAlpha = 0.28;
+      ctx.globalAlpha = 0.22;
       ctx.drawImage(outlineImage(labels, w, h), dest.x, dest.y, dest.width, dest.height);
       ctx.globalAlpha = 1;
-      // AR-style line art goes on top so the source's thin details stay readable.
+      // Gradient-only source detail stays thin so dark source areas do not
+      // cover the color fills or their numbers.
       if (outline) {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
-        ctx.globalAlpha = 0.92;
+        ctx.globalAlpha = 0.42;
         ctx.drawImage(outline, dest.x, dest.y, dest.width, dest.height);
         ctx.globalAlpha = 1;
       }
@@ -702,10 +703,14 @@
       }
       if (includeNumbers) {
         for (const region of regions(labels, w, h)) {
+          const colour = region.label >= 0 && region.label < palette.length
+            ? contrastFor(palette[region.label])
+            : '#17181c';
+          const halo = colour === '#fff' ? '#17181c' : '#fff';
           drawNumber(ctx, region.label + 1,
             dest.x + region.cx / w * dest.width,
             dest.y + region.cy / h * dest.height,
-            13, `rgb(${INK.join(',')})`);
+            13, colour, halo);
         }
       }
     }
@@ -725,15 +730,22 @@
     ctx.stroke();
   }
 
-  function drawNumber(ctx, value, x, y, size, colour) {
+  function drawNumber(ctx, value, x, y, size, colour, halo = null) {
     ctx.fillStyle = colour;
     ctx.font = `bold ${size}px -apple-system, BlinkMacSystemFont, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(String(value), x, y);
+    const text = String(value);
+    if (halo) {
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = halo;
+      ctx.strokeText(text, x, y);
+    }
+    ctx.fillText(text, x, y);
   }
 
-  /** Mirrors the AR outline pass so freeform starts from the source's line art. */
+  /** Gradient-only source detail: thin lines, never solid dark source areas. */
   function sourceOutline(source) {
     const w = source.width, h = source.height;
     const src = source.getContext('2d').getImageData(0, 0, w, h).data;
@@ -841,7 +853,7 @@
 
   function regions(labels, w, h) {
     const visited = new Uint8Array(labels.length);
-    const minimum = Math.max(6, Math.floor(labels.length / 900));
+    const minimum = Math.max(6, Math.floor(labels.length / 1600));
     const result = [];
     for (let start = 0; start < labels.length; start++) {
       const label = labels[start];
@@ -869,7 +881,7 @@
         result.push({ label, cx: sumX / area, cy: sumY / area, area });
       }
     }
-    return result.sort((a, b) => b.area - a.area).slice(0, 300);
+    return result.sort((a, b) => b.area - a.area).slice(0, 600);
   }
 
   function legendAreaHeight(count) {
