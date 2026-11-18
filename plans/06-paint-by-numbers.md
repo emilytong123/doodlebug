@@ -22,7 +22,8 @@ for AR Projection, with no eyes on the AR tile.
   accessibility label).
 - Icon language:
   - App icon/brand mark mouth is one full sine period (0 → 2π): centre → crest
-    → centre → trough → centre, matching the reference image.
+    → centre → trough → centre, matching the reference image. Its centre is
+    halfway between the eyes and the bottom edge of the face square.
   - Paint mark = full square + two dots, no mouth.
   - AR mark = blue square + single sine-wave mouth stroke, no eyes.
 - Paint by Numbers is a second on-device pipeline, not a mode inside the trace
@@ -50,12 +51,17 @@ for AR Projection, with no eyes on the AR tile.
     overlay at 150 DPI, and returns palette hex/RGB/coverage. The raw CG bitmap
     context is top-down, so rows are left in place; reversing them would mirror
     the image over the X axis. Freeform strokes are dilated to two pixels so pale
-    outlines stay visible when scaled up.
+    outlines stay visible when scaled up. Generated freeform images are drawn
+    with `UIImage.draw(in:)` inside the UIKit renderer; raw `CGContext.draw(_:in:)`
+    mirrored them even though grid-only paths stayed upright.
+  - Freeform now layers the same line-art pass used by AR tracing (detail 0.55)
+    over the simplified palette regions. The source strokes and pale edges come
+    first visually, then softer region boundaries and the colour numbers.
   - The worksheet always includes the palette legend; the editor no longer has
     a legend toggle.
-  - Number fields use `@FocusState`, a Done toolbar item and submit/background
-    dismissal so the keyboard stays closed until Width/Height/Columns/Rows is
-    tapped.
+  - Number fields use `@FocusState` with one shared keyboard toolbar attached to
+    the scroll view, so only a single top-right Done button appears no matter
+    which of Width/Height/Columns/Rows is focused.
   - The editor has two pages — canvas map and palette — switched by left/right
     arrows, with the palette hidden by default. A fullscreen sheet previews the
     worksheet. `PaintHelpView` explains all controls, especially **Light color
@@ -67,15 +73,17 @@ for AR Projection, with no eyes on the AR tile.
   - `paint.js` mirrors the iOS algorithm with Canvas 2D: on-device palette
     extraction, grid detection, numbered map, legend and transparent overlay.
     It uses the same 25 × 25 defaults, two-page layout, help, fullscreen preview
-    and two-pixel freeform outlines.
-  - `sw.js` cache bumped to `doodlebug-v5` for the offline shell.
+    and two-pixel freeform outlines. Freeform also gets an AR-style Sobel source
+    outline pass layered over the colour regions.
+  - `sw.js` cache bumped to `doodlebug-v6` for the offline shell.
 - **Icons**
   - `web/tools/make-icons.mjs` samples a full sine period for the mouth. The
     inline web brand SVG and generated iOS assets were regenerated.
 
 ## Verification
 
-- `node web/tools/make-icons.mjs` regenerated all web and iOS brand assets.
+- `node web/tools/make-icons.mjs` regenerated all web and iOS brand assets; the
+  mouth centre measures halfway between the eye centres and the frame bottom.
 - iOS Simulator build succeeded:
   `xcodebuild -project ios/DoodleBug.xcodeproj -scheme DoodleBug -destination
   'platform=iOS Simulator,name=iPhone 17 Pro' -derivedDataPath /tmp/dd-build build`.
@@ -87,6 +95,10 @@ for AR Projection, with no eyes on the AR tile.
   toggle, palette hidden by default and reachable with arrows, help describing
   every control, fullscreen preview, AR trace visible, and back returning to
   Paint by Numbers. No runtime exceptions.
+- Headless Chrome freeform smoke: a red-over-white test image stayed upright,
+  produced source-outline detail, showed no Demo UI and raised no exceptions.
+- Web README screenshots were recaptured at 590 × 490 CSS px / 4× so the moved
+  mouth appears in the chooser, palette, help and AR start images.
 - Canvas check: `12 × 12 in` produced `1800 × 1800 px`, `12 × 16 in` produced
   `1800 × 2400 px` without stretching.
 

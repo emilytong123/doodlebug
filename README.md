@@ -36,9 +36,11 @@ pages, palette, help and fullscreen preview.
   a full square with two dots for Paint, and a square with one full sine-wave
   mouth stroke for AR.
 - **Paint by Numbers** — upload a photo, enter your canvas size, detect the main
-  hex/RGB colors, and get a numbered grid or freeform map with ruler ticks. The
-  arrows show the page they open (Palette ↔ Canvas map); the palette is hidden by
-  default but always printed on the saved worksheet. View the sheet fullscreen,
+  hex/RGB colors, and get a numbered grid or freeform map with ruler ticks.
+  Freeform starts from the same source line art as AR Outline, then fills smaller
+  regions with colors and numbers. The arrows show the page they open
+  (Palette ↔ Canvas map); the palette is hidden by default but always printed on
+  the saved worksheet. View the sheet fullscreen,
   save the PNG, or hand the transparent overlay straight to AR.
 - **Outline** — clean line art: dark source lines plus soft edges for pale shapes.
 - **Grayscale** — the photo desaturated, with a Contrast slider for shading.
