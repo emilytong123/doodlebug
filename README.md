@@ -37,11 +37,11 @@ pages, palette, help and fullscreen preview.
   mouth stroke for AR.
 - **Paint by Numbers** — upload a photo, enter your canvas size, detect the main
   hex/RGB colors, and get a numbered grid or freeform map with ruler ticks.
-  Freeform starts from the same source line art as AR Outline, then fills smaller
-  regions with colors and numbers. The arrows show the page they open
-  (Palette ↔ Canvas map); the palette is hidden by default but always printed on
-  the saved worksheet. View the sheet fullscreen,
-  save the PNG, or hand the transparent overlay straight to AR.
+  Freeform layers thin source detail over smaller colored regions, with visible
+  numbers on each region. The arrows show the page they open (Palette ↔ Canvas
+  map); the palette is hidden by default but always printed on the saved
+  worksheet. View the sheet fullscreen, save the PNG, or hand the transparent
+  overlay straight to AR.
 - **Outline** — clean line art: dark source lines plus soft edges for pale shapes.
 - **Grayscale** — the photo desaturated, with a Contrast slider for shading.
 - **Color** — the untouched photo for colour reference.
@@ -67,7 +67,7 @@ pages, palette, help and fullscreen preview.
 1. On the chooser, tap **Paint by Numbers** and choose an image.
 2. Enter your canvas width/height and unit. Square and rectangular canvases both
    work. The processor detects the dominant colors; adjust **Colors**, **Map
-   style**, **Columns/Rows** (default 25 × 25; `0` means auto-detect) and
+   style**, **Columns/Rows** (default 50 × 50; `0` means auto-detect) and
    **Smoothing** until the map reads well.
 3. Preview the numbered map, open it fullscreen, or use the ← / → arrows to jump
    to the page named in the middle (Palette ↔ Canvas map). The palette shows hex,
