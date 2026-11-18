@@ -526,8 +526,9 @@
     const grid = makeGrid(labels, w, h, options);
     const canvas = outputSize(options);
     const destination = fittedRect(w, h, canvas);
-    const worksheet = renderWorksheet(canvas, destination, labels, w, h, grid, paletteData.palette, options);
-    const arOverlay = renderOverlay(canvas, destination, labels, w, h, grid, paletteData.palette, options);
+    const outline = options.style === 'freeform' ? sourceOutline(source) : null;
+    const worksheet = renderWorksheet(canvas, destination, labels, w, h, grid, paletteData.palette, outline, options);
+    const arOverlay = renderOverlay(canvas, destination, labels, w, h, grid, paletteData.palette, outline, options);
     return { worksheet, arOverlay, palette: paletteData.palette, grid, canvas };
   }
 
@@ -561,7 +562,7 @@
     return canvas;
   }
 
-  function renderWorksheet(canvasSize, destination, labels, w, h, grid, palette, options) {
+  function renderWorksheet(canvasSize, destination, labels, w, h, grid, palette, outline, options) {
     const margin = 46;
     const legendHeight = options.legend ? legendAreaHeight(palette.length) : 0;
     const sheet = newCanvas(canvasSize.width + margin * 2, canvasSize.height + margin * 2 + legendHeight, true);
@@ -584,7 +585,7 @@
     ctx.lineWidth = 1;
     ctx.strokeRect(rect.x + 0.5, rect.y + 0.5, rect.width - 1, rect.height - 1);
 
-    drawMap(ctx, rect, labels, w, h, grid, palette, options, options.fills, options.gridLines, options.numbers);
+    drawMap(ctx, rect, labels, w, h, grid, palette, outline, options, options.fills, options.gridLines, options.numbers);
 
     if (options.legend) {
       drawLegend(ctx, palette, {
@@ -597,14 +598,14 @@
     return sheet;
   }
 
-  function renderOverlay(canvasSize, destination, labels, w, h, grid, palette, options) {
+  function renderOverlay(canvasSize, destination, labels, w, h, grid, palette, outline, options) {
     const canvas = newCanvas(canvasSize.width, canvasSize.height, false);
     const ctx = canvas.getContext('2d');
-    drawMap(ctx, destination, labels, w, h, grid, palette, options, false, options.gridLines, options.numbers);
+    drawMap(ctx, destination, labels, w, h, grid, palette, outline, options, false, options.gridLines, options.numbers);
     return canvas;
   }
 
-  function drawMap(ctx, dest, labels, w, h, grid, palette, options, includeFills, includeGrid, includeNumbers) {
+  function drawMap(ctx, dest, labels, w, h, grid, palette, outline, options, includeFills, includeGrid, includeNumbers) {
     const xAt = (x) => dest.x + x / w * dest.width;
     const yAt = (y) => dest.y + y / h * dest.height;
     const cellRect = (x0, x1, y0, y1) => ({
@@ -676,15 +677,24 @@
       }
     } else {
       if (includeFills) {
-        ctx.globalAlpha = 0.55;
+        ctx.globalAlpha = 0.48;
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'low';
         ctx.drawImage(labelImage(labels, w, h, palette), dest.x, dest.y, dest.width, dest.height);
         ctx.globalAlpha = 1;
       }
       ctx.imageSmoothingEnabled = false;
+      ctx.globalAlpha = 0.28;
       ctx.drawImage(outlineImage(labels, w, h), dest.x, dest.y, dest.width, dest.height);
-      ctx.imageSmoothingEnabled = true;
+      ctx.globalAlpha = 1;
+      // AR-style line art goes on top so the source's thin details stay readable.
+      if (outline) {
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.globalAlpha = 0.92;
+        ctx.drawImage(outline, dest.x, dest.y, dest.width, dest.height);
+        ctx.globalAlpha = 1;
+      }
       if (includeGrid) {
         ctx.strokeStyle = GOLD;
         ctx.lineWidth = 1;
@@ -721,6 +731,66 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(value), x, y);
+  }
+
+  /** Mirrors the AR outline pass so freeform starts from the source's line art. */
+  function sourceOutline(source) {
+    const w = source.width, h = source.height;
+    const src = source.getContext('2d').getImageData(0, 0, w, h).data;
+    const gray = new Float32Array(w * h);
+    for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+      gray[i] = 0.299 * src[p] + 0.587 * src[p + 1] + 0.114 * src[p + 2];
+    }
+
+    let values = gray;
+    const tmp = new Float32Array(gray.length);
+    for (let pass = 0; pass < 2; pass++) {
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        for (let x = 0; x < w; x++) {
+          const l = x > 0 ? values[row + x - 1] : values[row + x];
+          const r = x < w - 1 ? values[row + x + 1] : values[row + x];
+          tmp[row + x] = (l + values[row + x] + r) / 3;
+        }
+      }
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        for (let x = 0; x < w; x++) {
+          const u = y > 0 ? tmp[row - w + x] : tmp[row + x];
+          const d = y < h - 1 ? tmp[row + w + x] : tmp[row + x];
+          values[row + x] = (u + tmp[row + x] + d) / 3;
+        }
+      }
+    }
+
+    const out = document.createElement('canvas');
+    out.width = w;
+    out.height = h;
+    const octx = out.getContext('2d');
+    const image = octx.createImageData(w, h);
+    const threshold = 55;
+    const span = 46;
+    for (let y = 1; y < h - 1; y++) {
+      const row = y * w;
+      for (let x = 1; x < w - 1; x++) {
+        const i = row + x;
+        const tl = values[i - w - 1], tc = values[i - w], tr = values[i - w + 1];
+        const ml = values[i - 1], mr = values[i + 1];
+        const bl = values[i + w - 1], bc = values[i + w], br = values[i + w + 1];
+        const gx = (tr + 2 * mr + br) - (tl + 2 * ml + bl);
+        const gy = (bl + 2 * bc + br) - (tl + 2 * tc + tr);
+        const mag = Math.hypot(gx, gy) / 4;
+        const a = Math.pow(Math.max(0, Math.min(1, (mag - threshold) / span)), 0.85);
+        if (a <= 0) continue;
+        const p = i * 4;
+        image.data[p] = INK[0];
+        image.data[p + 1] = INK[1];
+        image.data[p + 2] = INK[2];
+        image.data[p + 3] = Math.round(a * 255);
+      }
+    }
+    octx.putImageData(image, 0, 0);
+    return out;
   }
 
   function labelImage(labels, w, h, palette) {

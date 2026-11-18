@@ -1,5 +1,5 @@
 /* DoodleBug service worker — offline shell */
-const CACHE = 'doodlebug-v5';
+const CACHE = 'doodlebug-v6';
 const ASSETS = [
   './',
   './index.html',

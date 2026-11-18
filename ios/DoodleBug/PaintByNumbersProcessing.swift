@@ -147,6 +147,12 @@ enum PaintByNumbersProcessor {
             canvas: canvas
         )
 
+        // Freeform uses the same line-art pass as AR tracing, so thin source
+        // strokes and pale shape edges survive the palette simplification.
+        let sourceOutline = options.style == .freeform
+            ? ImageProcessing.render(source: working, mode: .outline, detail: 0.55)
+            : nil
+
         let worksheet = renderWorksheet(
             canvas: canvas,
             destination: destination,
@@ -155,6 +161,7 @@ enum PaintByNumbersProcessor {
             workHeight: height,
             grid: grid,
             palette: extraction.palette,
+            sourceOutline: sourceOutline,
             options: options
         )
 
@@ -166,6 +173,7 @@ enum PaintByNumbersProcessor {
             workHeight: height,
             grid: grid,
             palette: extraction.palette,
+            sourceOutline: sourceOutline,
             options: options
         )
 
@@ -605,6 +613,7 @@ enum PaintByNumbersProcessor {
         workHeight: Int,
         grid: PaintGrid,
         palette: [PaintColor],
+        sourceOutline: UIImage?,
         options: PaintByNumbersOptions
     ) -> UIImage {
         let margin: CGFloat = 46
@@ -658,6 +667,7 @@ enum PaintByNumbersProcessor {
                 workHeight: workHeight,
                 grid: grid,
                 palette: palette,
+                sourceOutline: sourceOutline,
                 options: options,
                 includeFills: options.showFills,
                 includeGrid: options.showGridLines,
@@ -687,6 +697,7 @@ enum PaintByNumbersProcessor {
         workHeight: Int,
         grid: PaintGrid,
         palette: [PaintColor],
+        sourceOutline: UIImage?,
         options: PaintByNumbersOptions
     ) -> UIImage {
         let format = UIGraphicsImageRendererFormat.default()
@@ -702,6 +713,7 @@ enum PaintByNumbersProcessor {
                 workHeight: workHeight,
                 grid: grid,
                 palette: palette,
+                sourceOutline: sourceOutline,
                 options: options,
                 includeFills: false,
                 includeGrid: options.showGridLines,
@@ -718,6 +730,7 @@ enum PaintByNumbersProcessor {
         workHeight: Int,
         grid: PaintGrid,
         palette: [PaintColor],
+        sourceOutline: UIImage?,
         options: PaintByNumbersOptions,
         includeFills: Bool,
         includeGrid: Bool,
@@ -810,15 +823,28 @@ enum PaintByNumbersProcessor {
                 }
             }
         } else {
+            // Draw generated images through UIImage so they use the renderer's
+            // UIKit coordinate space. Drawing the raw CGImage here mirrored the
+            // image over X while the grid path stayed upright.
             if includeFills, let fill = image(from: labels, width: workWidth, height: workHeight, palette: palette) {
                 context.interpolationQuality = .low
-                context.setAlpha(0.55)
-                context.draw(fill.cgImage!, in: destination)
+                context.setAlpha(0.48)
+                fill.draw(in: destination)
                 context.setAlpha(1)
             }
             if let edges = outlineImage(labels: labels, width: workWidth, height: workHeight) {
                 context.interpolationQuality = .low
-                context.draw(edges.cgImage!, in: destination)
+                context.setAlpha(0.28)
+                edges.draw(in: destination)
+                context.setAlpha(1)
+            }
+            // The AR outline pass keeps the source's own thin strokes and pale
+            // edges, so the result reads as line art before the colour numbers.
+            if let sourceOutline {
+                context.interpolationQuality = .high
+                context.setAlpha(0.92)
+                sourceOutline.draw(in: destination)
+                context.setAlpha(1)
             }
             if includeGrid {
                 PaintInk.gold.setStroke()
