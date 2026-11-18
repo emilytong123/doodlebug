@@ -39,16 +39,28 @@ struct BugMark: View {
         .frame(width: size, height: size)
     }
 
-    /// One sine-like stroke: starts above the centre line, crosses it once and
-    /// finishes below. No mirrored second pass, so it never reads as ∞.
+    /// One full sine period (0 → 2π): centre → crest → centre → trough →
+    /// centre. Sampled directly so the curvature matches the reference image.
     private func mouth(size s: CGFloat) -> Path {
         var path = Path()
-        path.move(to: CGPoint(x: s * 0.30, y: s * 0.585))
-        path.addCurve(
-            to: CGPoint(x: s * 0.70, y: s * 0.75),
-            control1: CGPoint(x: s * 0.40, y: s * 0.585),
-            control2: CGPoint(x: s * 0.60, y: s * 0.75)
-        )
+        let steps = 48
+        let startX = s * 0.30
+        let endX = s * 0.70
+        let centreY = s * 0.66
+        let amplitude = s * 0.08
+
+        for i in 0...steps {
+            let t = CGFloat(i) / CGFloat(steps)
+            let point = CGPoint(
+                x: startX + (endX - startX) * t,
+                y: centreY - CGFloat(sin(t * 2 * .pi)) * amplitude
+            )
+            if i == 0 {
+                path.move(to: point)
+            } else {
+                path.addLine(to: point)
+            }
+        }
         return path
     }
 }

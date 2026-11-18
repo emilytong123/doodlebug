@@ -100,9 +100,9 @@ function drawIcon(size, { maskable = false, square = false } = {}) {
   const frameRadius = S * 0.16 * scale;
   const stroke = S * 0.035 * scale;
 
-  const waveAmp = S * 0.075 * scale;
-  // Sits lower than the eyes so the mark reads more like a face.
-  const waveY = S * 0.60;
+  const waveAmp = S * 0.08 * scale;
+  // Centre line sits lower than the eyes so the mark reads more like a face.
+  const waveY = S * 0.66;
   const waveX0 = S * 0.5 - S * 0.2 * scale;
   const waveX1 = S * 0.5 + S * 0.2 * scale;
   // two eyes above the wave, so the mark reads as a face
@@ -113,8 +113,8 @@ function drawIcon(size, { maskable = false, square = false } = {}) {
   // ── rasterise the amber artwork into a mask first (fast) ──
   const mask = new Uint8Array(S * S);
 
-  // One sine-like stroke: starts above the centre line and ends below it,
-  // crossing once through the middle. No mirrored second pass.
+  // One full sine period (0 → 2π): centre → crest → centre → trough → centre.
+  // No mirrored second pass.
   const steps = 260;
   function stampSegment(ax, ay, bx, by, rad) {
     const x0 = Math.max(0, Math.floor(Math.min(ax, bx) - rad - 1));
@@ -131,12 +131,12 @@ function drawIcon(size, { maskable = false, square = false } = {}) {
   }
   function stampWave() {
     let prevX = waveX0;
-    let prevY = waveY - waveAmp;
+    let prevY = waveY;
     for (let s = 1; s <= steps; s++) {
       const t = s / steps;
       const wx = lerp(waveX0, waveX1, t);
-      // Half a cosine: peak → centre → trough, with soft horizontal ends.
-      const wy = waveY - Math.cos(t * Math.PI) * waveAmp;
+      // SVG y grows downward, so subtract sine to put the first hump above.
+      const wy = waveY - Math.sin(t * Math.PI * 2) * waveAmp;
       stampSegment(prevX, prevY, wx, wy, stroke * 0.55);
       prevX = wx;
       prevY = wy;

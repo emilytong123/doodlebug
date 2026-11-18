@@ -33,8 +33,8 @@ pages, palette, help and fullscreen preview.
 
 - **Feature chooser** — a two-card home screen: Paint by Numbers and AR Image
   Projection. Each card has its own BUG-shaped summary and a purpose-built mark:
-  a full square with two dots for Paint, and a square with one sine-like mouth
-  stroke for AR.
+  a full square with two dots for Paint, and a square with one full sine-wave
+  mouth stroke for AR.
 - **Paint by Numbers** — upload a photo, enter your canvas size, detect the main
   hex/RGB colors, and get a numbered grid or freeform map with ruler ticks. The
   arrows show the page they open (Palette ↔ Canvas map); the palette is hidden by

@@ -21,10 +21,10 @@ for AR Projection, with no eyes on the AR tile.
 - Both back buttons read “← Features” (iOS uses a chevron icon with the same
   accessibility label).
 - Icon language:
-  - App icon/brand mark mouth is one sine-like stroke: it starts above the
-    centre line, crosses it once and ends below it.
+  - App icon/brand mark mouth is one full sine period (0 → 2π): centre → crest
+    → centre → trough → centre, matching the reference image.
   - Paint mark = full square + two dots, no mouth.
-  - AR mark = blue square + single crossing mouth stroke, no eyes.
+  - AR mark = blue square + single sine-wave mouth stroke, no eyes.
 - Paint by Numbers is a second on-device pipeline, not a mode inside the trace
   screen. It produces two PNGs:
   1. **Worksheet** — map, numbers and a palette legend, sized for the canvas.
@@ -70,8 +70,8 @@ for AR Projection, with no eyes on the AR tile.
     and two-pixel freeform outlines.
   - `sw.js` cache bumped to `doodlebug-v5` for the offline shell.
 - **Icons**
-  - `web/tools/make-icons.mjs` reflects the mouth across the vertical centre
-    line. The inline web brand SVG and generated iOS assets were regenerated.
+  - `web/tools/make-icons.mjs` samples a full sine period for the mouth. The
+    inline web brand SVG and generated iOS assets were regenerated.
 
 ## Verification
 
