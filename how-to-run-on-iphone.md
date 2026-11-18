@@ -116,29 +116,32 @@ iOS blocks apps signed by a "new" developer until you say otherwise:
 
 ### 7. Use it
 
-1. Tap **Choose a photo** (or **Take a photo**).
-2. Prop the phone up so it looks down at your paper — a stand, a stack of books,
+1. On the chooser, tap **AR Image Projection**. For a paint worksheet instead,
+   tap **Paint by Numbers**, choose an image, set your canvas size, then save the
+   PNG or send the transparent overlay to AR.
+2. Tap **Choose a photo** (or **Take a photo**).
+3. Prop the phone up so it looks down at your paper — a stand, a stack of books,
    or a mug works. Hand-holding works too, but the drawing is anchored to the
    paper, so a stand gives you both hands free.
-3. Point at the table/desk and **tap the paper** to drop the outline. You do not
+4. Point at the table/desk and **tap the paper** to drop the outline. You do not
    need to wait for ARKit to "find a surface" first — the fallback places it where
    you are looking. The **Place** button does the same at screen centre.
-4. Fit it: drag with one finger, pinch to resize, twist to rotate. For fine
+5. Fit it: drag with one finger, pinch to resize, twist to rotate. For fine
    adjustments use the **circular arrow pad** in the panel (2 cm per tap; the
    arrows follow the screen, not the phone's heading).
-5. Use the sliders: **Opacity** down until you can see your pencil, **Detail**
+6. Use the sliders: **Opacity** down until you can see your pencil, **Detail**
    (or **Contrast** in Grayscale) to taste.
-6. Tap **Freeze** (snowflake) to keep the outline still in the room while you
+7. Tap **Freeze** (snowflake) to keep the outline still in the room while you
    slide a sheet of paper underneath it. Placement gestures pause until you
    unfreeze.
-7. Tap **Lock** to pin the outline to the screen for drawing. The HUD tucks away
+8. Tap **Lock** to pin the outline to the screen for drawing. The HUD tucks away
    and only a small **Unlock** capsule stays; the live camera keeps showing
    through it.
-8. Minimise the panel with the **gold ⌄ chevron** for a clean view; the gold ⌃ at
+9. Minimise the panel with the **gold ⌄ chevron** for a clean view; the gold ⌃ at
    the bottom-right brings it back. **?** in the top bar opens the numbered guide.
-9. Draw. **Clear** lifts the picture off the canvas but keeps it loaded, so you
-   can tap the paper or press **Place** to put the same one back. Use the back
-   arrow to return home and choose a different picture.
+10. Draw. **Clear** lifts the picture off the canvas but keeps it loaded, so you
+    can tap the paper or press **Place** to put the same one back. Use the back
+    arrow to return to the chooser and choose a different feature.
 
 Tips: bright, even light; keep the phone still; the drawing stays put even when
 you move your head because it's anchored in 3D space.
@@ -181,15 +184,18 @@ Simulator instead — no signing, no Developer Mode, no cable:
    overlay, so you can drag, pinch, twist, nudge, lock and inspect every state.
 3. To skip the photo picker, edit the scheme (**Product → Scheme → Edit Scheme →
    Run → Arguments**) and add `-demo` (or `-demo-placed`, `-demo-frozen`,
-   `-demo-locked`, `-demo-cleared`, `-demo-spongebob`, `-demo-empty`). `-help`
-   opens the guide from Home; `-trace-help` opens it over the trace screen. Or
-   launch from the command line:
+   `-demo-locked`, `-demo-cleared`, `-demo-spongebob`, `-demo-empty`).
+   `-demo-paint` opens the Paint by Numbers editor with no image loaded.
+   `-help` opens the guide from the AR start page;
+   `-trace-help` opens it over the trace screen. Or launch from the command
+   line:
 
 ```sh
 xcrun simctl launch booted com.emily.doodlebug -demo-spongebob -demo-placed
 xcrun simctl launch booted com.emily.doodlebug -demo-spongebob -demo-frozen
 xcrun simctl launch booted com.emily.doodlebug -demo-spongebob -demo-locked
 xcrun simctl launch booted com.emily.doodlebug -demo-spongebob -demo-cleared
+xcrun simctl launch booted com.emily.doodlebug -demo-paint
 ```
 
 `-probe-camera` is a DEBUG-only on-device diagnostic: it logs every ARKit video

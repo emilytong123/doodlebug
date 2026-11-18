@@ -2,8 +2,9 @@
 
 **Augmented Reality to help you turn doodles into art.**
 
-Pick a reference photo, point your camera at paper, and trace the outline that
-floats on top of it. Two builds of the same idea:
+Start on the feature chooser: turn any picture into a paint-by-numbers worksheet,
+or project a reference image onto paper and trace it in AR. Two builds of the
+same idea:
 
 | Build | Folder | What it is | Best for |
 | --- | --- | --- | --- |
@@ -12,6 +13,15 @@ floats on top of it. Two builds of the same idea:
 
 ## What you get
 
+- **Feature chooser** — a two-card home screen: Paint by Numbers and AR Image
+  Projection. Each card has its own BUG-shaped summary and a purpose-built mark:
+  a full square with two dots for Paint, and a square with one sine-like mouth
+  stroke for AR.
+- **Paint by Numbers** — upload a photo, enter your canvas size, detect the main
+  hex/RGB colors, and get a numbered grid or freeform map with ruler ticks. The
+  arrows show the page they open (Palette ↔ Canvas map); the palette is hidden by
+  default but always printed on the saved worksheet. View the sheet fullscreen,
+  save the PNG, or hand the transparent overlay straight to AR.
 - **Outline** — clean line art: dark source lines plus soft edges for pale shapes.
 - **Grayscale** — the photo desaturated, with a Contrast slider for shading.
 - **Color** — the untouched photo for colour reference.
@@ -32,7 +42,27 @@ floats on top of it. Two builds of the same idea:
 
 ## How it works
 
-1. Choose a photo or take a new one.
+### Paint by Numbers
+
+1. On the chooser, tap **Paint by Numbers** and choose an image.
+2. Enter your canvas width/height and unit. Square and rectangular canvases both
+   work. The processor detects the dominant colors; adjust **Colors**, **Map
+   style**, **Columns/Rows** (default 25 × 25; `0` means auto-detect) and
+   **Smoothing** until the map reads well.
+3. Preview the numbered map, open it fullscreen, or use the ← / → arrows to jump
+   to the page named in the middle (Palette ↔ Canvas map). The palette shows hex,
+   RGB and coverage. Save the worksheet PNG — it always
+   includes the map, numbers and palette legend — or tap **Open overlay in AR** to
+   project the transparent outline/number layer instead. The AR back arrow
+   returns here with your image and settings intact.
+4. **How to use Paint by Numbers** at the bottom explains every control,
+   including **Light color fills**. Everything stays on the device; no image is
+   uploaded.
+
+### AR Image Projection
+
+1. On the chooser, tap **AR Image Projection**, then choose a photo or take a
+   new one.
 2. Pick a mode: **Outline**, **Grayscale**, or **Color**.
 3. Point the camera at the surface you'll draw on.
 4. Tap the paper to place the outline, then drag / pinch / twist to fit it (the
@@ -42,7 +72,7 @@ floats on top of it. Two builds of the same idea:
    the outline to the screen for drawing.
 6. Draw. Tap the paper again to re-place, press **Clear** to lift the picture off
    the canvas (the same picture can go straight back), or use the back arrow to
-   choose a different one.
+   choose a different feature.
 
 A stand (or propped phone) plus even, overhead light gives the best result. On
 iOS the outline is anchored in 3D, so it stays on the page even as you move your
@@ -57,6 +87,9 @@ cd web
 python3 -m http.server 8080
 # open http://localhost:8080  (camera needs https or localhost)
 ```
+
+The chooser opens first. Tap **Paint by Numbers**, choose an image, and the
+worksheet is generated on-device.
 
 iOS, in Xcode:
 
@@ -80,22 +113,27 @@ xcodebuild -project DoodleBug.xcodeproj -scheme DoodleBug \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath /tmp/dd-build build
 xcrun simctl launch booted com.emily.doodlebug -demo-placed
+xcrun simctl launch booted com.emily.doodlebug -demo-paint
 ```
 
-`-demo` opens the trace screen with a sample image, `-demo-placed` also places it,
+`-demo-paint` opens the Paint by Numbers editor with no image loaded. `-demo`
+opens the trace screen with a sample image, `-demo-placed` also places it,
 `-demo-frozen` shows the frozen state, `-demo-locked` shows drawing mode with its
 Unlock capsule, `-demo-cleared` shows the cleared-canvas card, and
-`-demo-spongebob` uses the bundled SpongeBob demo picture. `-demo-empty` shows the
-no-image state. `-help` / `-trace-help` open the help sheet from Home / the trace
+`-demo-spongebob` uses the bundled SpongeBob picture for tracing tests.
+`-demo-empty` shows the no-image state.
+`-help` / `-trace-help` open the help sheet from the AR start page / trace
 screen, and `-probe-camera` logs the ARKit camera formats and zoom range. See
-[plans/05-local-ui-iteration.md](plans/05-local-ui-iteration.md).
+[plans/05-local-ui-iteration.md](plans/05-local-ui-iteration.md) and
+[plans/06-paint-by-numbers.md](plans/06-paint-by-numbers.md).
 
 ## Repo layout
 
 ```
 web/                    static web app (no build step)
-  index.html            shell + setup screen
-  app.js                camera, Sobel/grayscale processing, overlay, gestures
+  index.html            shell + chooser, AR setup and Paint by Numbers screens
+  app.js                screen flow, camera, overlay processing, gestures
+  paint.js              on-device palette extraction, map/legend/overlay rendering
   styles.css            UI
   manifest.webmanifest, sw.js, icons/
   tools/make-icons.mjs  regenerates web icons + the iOS app icon and brand mark
@@ -103,12 +141,13 @@ ios/
   project.yml           XcodeGen spec
   DoodleBug.xcodeproj
   DoodleBug/
-    AppModel.swift        screen flow + async image regeneration
-    ImageProcessing.swift Core Image outline / grayscale pipelines
-    ARSceneController.swift ARKit session, plane anchoring, gestures, torch
-    ARViewContainer.swift UIViewRepresentable bridge
-    Views/                Home, Trace, Root, mock simulator scene
-    Support/              theme, buttons, HUD, help sheet, camera picker
+    AppModel.swift              screen flow + async image regeneration
+    ImageProcessing.swift       Core Image outline / grayscale pipelines
+    PaintByNumbersProcessing.swift palette, grid map, worksheet + overlay render
+    ARSceneController.swift     ARKit session, plane anchoring, gestures, torch
+    ARViewContainer.swift       UIViewRepresentable bridge
+    Views/                      Chooser, ARStart, PaintByNumbers, Trace, Root
+    Support/                    theme, BugMark, buttons, HUD, help, camera picker
 plans/                  design notes for each feature round (+ backlog)
 ```
 
@@ -138,3 +177,11 @@ Simulator shows a mock desk and the real HUD so the UI can still be iterated.
 lines, higher = more shading). Outline combines the source's dark lines with a
 soft edge pass, so pale shapes on white paper still get a contour. Blurry or
 low-contrast source photos give broken lines.
+
+**Paint by Numbers save does nothing.** On iOS, allow DoodleBug to add photos in
+Settings → Photos. On web, allow downloads for the page and use Safari/Chrome;
+the worksheet is a normal PNG download.
+
+**The numbered map is too noisy.** Lower **Colors**, increase **Smoothing**, or
+set **Columns/Rows** manually instead of auto-detection. Blocky/poster-like
+images map best; organic artwork usually reads better in **Freeform**.
