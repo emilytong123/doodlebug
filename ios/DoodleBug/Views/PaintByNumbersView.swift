@@ -68,7 +68,7 @@ struct PaintByNumbersView: View {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
                 Button("Done") { focusedField = nil }
-                    .tint(Theme.salmon)
+                    .tint(Theme.gold)
             }
         }
         .background(background)
