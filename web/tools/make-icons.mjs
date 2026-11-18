@@ -101,7 +101,8 @@ function drawIcon(size, { maskable = false, square = false } = {}) {
   const stroke = S * 0.035 * scale;
 
   const waveAmp = S * 0.075 * scale;
-  const waveY = S * 0.55;
+  // Sits lower than the eyes so the mark reads more like a face.
+  const waveY = S * 0.60;
   const waveX0 = S * 0.5 - S * 0.2 * scale;
   const waveX1 = S * 0.5 + S * 0.2 * scale;
   // two eyes above the wave, so the mark reads as a face
@@ -112,29 +113,36 @@ function drawIcon(size, { maskable = false, square = false } = {}) {
   // ── rasterise the amber artwork into a mask first (fast) ──
   const mask = new Uint8Array(S * S);
 
-  // wavy line: stamp capsules along the curve
+  // One sine-like stroke: starts above the centre line and ends below it,
+  // crossing once through the middle. No mirrored second pass.
   const steps = 260;
-  let prevX = waveX0;
-  let prevY = waveY;
-  for (let s = 1; s <= steps; s++) {
-    const t = s / steps;
-    const wx = lerp(waveX0, waveX1, t);
-    const wy = waveY + Math.sin(t * Math.PI * 2.05 - 0.4) * waveAmp;
-    const rad = stroke * 0.55;
-    const x0 = Math.max(0, Math.floor(Math.min(prevX, wx) - rad - 1));
-    const x1 = Math.min(S - 1, Math.ceil(Math.max(prevX, wx) + rad + 1));
-    const y0 = Math.max(0, Math.floor(Math.min(prevY, wy) - rad - 1));
-    const y1 = Math.min(S - 1, Math.ceil(Math.max(prevY, wy) + rad + 1));
+  function stampSegment(ax, ay, bx, by, rad) {
+    const x0 = Math.max(0, Math.floor(Math.min(ax, bx) - rad - 1));
+    const x1 = Math.min(S - 1, Math.ceil(Math.max(ax, bx) + rad + 1));
+    const y0 = Math.max(0, Math.floor(Math.min(ay, by) - rad - 1));
+    const y1 = Math.min(S - 1, Math.ceil(Math.max(ay, by) + rad + 1));
     for (let y = y0; y <= y1; y++) {
       for (let x = x0; x <= x1; x++) {
-        if (distToSegment(x + 0.5, y + 0.5, prevX, prevY, wx, wy) <= rad) {
+        if (distToSegment(x + 0.5, y + 0.5, ax, ay, bx, by) <= rad) {
           mask[y * S + x] = 1;
         }
       }
     }
-    prevX = wx;
-    prevY = wy;
   }
+  function stampWave() {
+    let prevX = waveX0;
+    let prevY = waveY - waveAmp;
+    for (let s = 1; s <= steps; s++) {
+      const t = s / steps;
+      const wx = lerp(waveX0, waveX1, t);
+      // Half a cosine: peak → centre → trough, with soft horizontal ends.
+      const wy = waveY - Math.cos(t * Math.PI) * waveAmp;
+      stampSegment(prevX, prevY, wx, wy, stroke * 0.55);
+      prevX = wx;
+      prevY = wy;
+    }
+  }
+  stampWave();
 
   // eyes
   for (const dotX of [S * 0.5 - eyeOffset, S * 0.5 + eyeOffset]) {
