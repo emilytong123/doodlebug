@@ -101,13 +101,15 @@ function drawIcon(size, { maskable = false, square = false } = {}) {
   const stroke = S * 0.035 * scale;
 
   const waveAmp = S * 0.08 * scale;
-  // Centre line sits lower than the eyes so the mark reads more like a face.
-  const waveY = S * 0.66;
   const waveX0 = S * 0.5 - S * 0.2 * scale;
   const waveX1 = S * 0.5 + S * 0.2 * scale;
   // two eyes above the wave, so the mark reads as a face
   const eyeOffset = S * 0.155 * scale;
   const dotY = S * 0.5 - S * 0.115 * scale;
+  // Mouth centre is exactly halfway between the eyes and the face square's
+  // bottom edge.
+  const frameBottomY = S * 0.5 + frameHalf;
+  const waveY = (dotY + frameBottomY) / 2;
   const dotR = S * 0.029 * scale;
 
   // ── rasterise the amber artwork into a mask first (fast) ──

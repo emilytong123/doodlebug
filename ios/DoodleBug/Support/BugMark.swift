@@ -46,7 +46,8 @@ struct BugMark: View {
         let steps = 48
         let startX = s * 0.30
         let endX = s * 0.70
-        let centreY = s * 0.66
+        // Halfway between the eye centres (0.37s) and the frame bottom (0.88s).
+        let centreY = s * 0.625
         let amplitude = s * 0.08
 
         for i in 0...steps {
