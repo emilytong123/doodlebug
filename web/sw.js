@@ -1,10 +1,11 @@
 /* DoodleBug service worker — offline shell */
-const CACHE = 'doodlebug-v2';
+const CACHE = 'doodlebug-v5';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './paint.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
