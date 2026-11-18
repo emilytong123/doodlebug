@@ -64,6 +64,13 @@ struct PaintByNumbersView: View {
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.immediately)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") { focusedField = nil }
+                    .tint(Theme.salmon)
+            }
+        }
         .background(background)
         .overlay { if isProcessing { loadingOverlay } }
         .photosPicker(
@@ -512,13 +519,6 @@ struct PaintByNumbersView: View {
                 .submitLabel(.done)
                 .focused($focusedField, equals: field)
                 .onSubmit { focusedField = nil }
-                .toolbar {
-                    ToolbarItemGroup(placement: .keyboard) {
-                        Spacer()
-                        Button("Done") { focusedField = nil }
-                            .tint(Theme.salmon)
-                    }
-                }
                 .font(.system(size: 15, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 11)
