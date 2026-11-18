@@ -354,6 +354,168 @@ struct HelpView: View {
     }
 }
 
+/* ───────────────────── Paint by Numbers help sheet ───────────────────── */
+
+struct PaintHelpView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    private let bug: [(String, String, String)] = [
+        ("B", "Break the picture into blocks and outlines", "Choose an image, then decide whether the map uses a clean grid or follows the shapes in the picture."),
+        ("U", "Uncover the main hex/RGB colors", "DoodleBug groups similar colors and numbers them 1, 2, 3 and so on. The palette page shows the exact hex and RGB values."),
+        ("G", "Grid it to your canvas, then save or send to AR", "Set your canvas size, save the worksheet, or send the overlay to AR to project it on your surface."),
+    ]
+
+    private let features: [(icon: String, title: String, detail: String)] = [
+        ("photo.on.rectangle.angled", "Choose an image", "Pick any photo from your library. Everything is analyzed on this iPhone."),
+        ("ruler", "Canvas size", "Width and Height set the proportions of your worksheet. Square values such as 12 × 12 and rectangles such as 12 × 16 both work; the image is centered without stretching."),
+        ("map", "Map style", "Grid makes evenly spaced cells. Freeform follows the actual colored regions in the picture."),
+        ("paintpalette", "Colors", "Sets how many paint colors DoodleBug looks for. Fewer colors make a simpler worksheet; more colors add detail."),
+        ("wand.and.stars", "Ignore near-white background", "Skips nearly white pixels so a white page or bright background does not become a huge paint region."),
+        ("square.grid.3x3", "Columns and Rows", "Grid mode uses these to divide the picture. The default is 25 × 25. Set either value to 0 to let DoodleBug detect it from the picture."),
+        ("slider.horizontal.3", "Region smoothing", "Cleans up tiny speckles. Raise it if the map looks noisy; lower it to keep more detail."),
+        ("ruler", "Ruler grid lines", "Draws faint gold guide lines over the worksheet. They help you line up cells while painting."),
+        ("circle.lefthalf.filled", "Light color fills", "Adds a translucent wash of each detected color inside its cell or region so you can see which paint number goes where. Turn it off for a clean, line-only map."),
+        ("number", "Region numbers", "Prints the palette number inside each cell or region. Turn it off if you only want outlines."),
+        ("paintpalette", "Palette page", "Use the left and right arrows above the preview to open the page named in the middle: Palette or Canvas map. The palette is always printed at the bottom of the saved PNG."),
+        ("square.and.arrow.down", "Save PNG", "Saves the full worksheet with the numbered map and palette legend to Photos."),
+        ("viewfinder", "Open overlay in AR", "Projects the clean outline onto your surface. The back arrow returns here with your image and settings intact."),
+    ]
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Turn any image into a paint by numbers template.")
+                            .font(.system(size: 25, weight: .bold, design: .rounded))
+                        Text("DoodleBug finds the main colors, numbers them, and fits the map to your canvas.")
+                            .font(.system(size: 14.5))
+                            .foregroundStyle(Theme.muted)
+                    }
+
+                    VStack(alignment: .leading, spacing: 14) {
+                        sectionHeading("The three steps")
+                        ForEach(Array(bug.enumerated()), id: \.offset) { index, item in
+                            HStack(alignment: .top, spacing: 12) {
+                                Text(item.0)
+                                    .font(.system(size: 20, weight: .heavy, design: .rounded))
+                                    .foregroundStyle(Theme.background)
+                                    .frame(width: 34, height: 34)
+                                    .background(Circle().fill(index == 0 ? Theme.gold : Theme.salmon))
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(item.1)
+                                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                    Text(item.2)
+                                        .font(.system(size: 13.5))
+                                        .foregroundStyle(Theme.muted)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                        }
+                    }
+
+                    VStack(alignment: .leading, spacing: 14) {
+                        sectionHeading("Every control")
+                        ForEach(Array(features.enumerated()), id: \.offset) { index, feature in
+                            HStack(alignment: .top, spacing: 13) {
+                                Image(systemName: feature.icon)
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .foregroundStyle(Theme.salmon)
+                                    .frame(width: 38, height: 38)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                            .fill(Theme.salmon.opacity(0.12))
+                                    )
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                            .strokeBorder(Theme.salmon.opacity(0.18), lineWidth: 1)
+                                    )
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(feature.title)
+                                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                    Text(feature.detail)
+                                        .font(.system(size: 13.5))
+                                        .foregroundStyle(Theme.muted)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                Spacer(minLength: 0)
+                            }
+                            .id(index)
+                        }
+                    }
+
+                    Text("Your pictures never leave this device.")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.muted.opacity(0.8))
+                }
+                .padding(20)
+            }
+            .background(Theme.background.ignoresSafeArea())
+            .navigationTitle("How to use")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                        .tint(Theme.salmon)
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
+    }
+
+    private func sectionHeading(_ title: String) -> some View {
+        Text(title)
+            .font(.system(size: 12, weight: .bold, design: .rounded))
+            .foregroundStyle(Theme.gold)
+            .textCase(.uppercase)
+    }
+}
+
+/* ───────────────────── Fullscreen image preview ─────────────────── */
+
+struct FullscreenImageView: View {
+    @Environment(\.dismiss) private var dismiss
+    let image: UIImage
+
+    @State private var scale: CGFloat = 1
+    @GestureState private var gestureScale: CGFloat = 1
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                Theme.background.ignoresSafeArea()
+
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .padding(12)
+                    .scaleEffect(scale * gestureScale)
+                    .gesture(
+                        MagnificationGesture()
+                            .updating($gestureScale) { value, state, _ in state = value }
+                            .onEnded { value in
+                                scale = min(4, max(1, scale * value))
+                            }
+                    )
+                    .onTapGesture(count: 2) {
+                        scale = scale > 1.01 ? 1 : 2.5
+                    }
+            }
+            .navigationTitle("Fullscreen")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                        .tint(Theme.salmon)
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+}
+
 /* ───────────────────────── Camera capture ───────────────────────── */
 
 struct CameraPicker: UIViewControllerRepresentable {
