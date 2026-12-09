@@ -99,38 +99,44 @@ The start screen is where you choose a photo and enter the canvas size:
   <img src="docs/screenshots/paint-start.png" alt="Paint by Numbers start screen with canvas size and photo controls" width="320">
 </p>
 
-The ← / → arrows switch between the canvas map and the palette, and the middle of
-the header names the page you're on.
+Here's a real run with a photo of my Baby Yoda Lego. I uploaded it, set a
+hypothetical canvas size, picked a rectangle count, and limited the palette to the
+colors I had:
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/02-paint-map.png" alt="Paint by Numbers canvas map" width="320"><br><b>Canvas map</b></td>
-    <td align="center"><img src="docs/screenshots/03-palette.png" alt="Detected paint palette" width="320"><br><b>Palette</b></td>
+    <td align="center"><img src="docs/screenshots/paint-baby-yoda-source.jpg" alt="Photo of a Baby Yoda Lego figure" width="300"><br><b>Source photo</b><br><sub>The Baby Yoda Lego I started with</sub></td>
+    <td align="center"><img src="docs/screenshots/paint-baby-yoda-template.png" alt="Generated Baby Yoda paint-by-numbers template in grid mode" width="300"><br><b>Generated template</b><br><sub>Numbered grid, sized to my canvas</sub></td>
   </tr>
 </table>
+
+Changing the canvas, grid, or color settings re-renders the template:
+
+<p align="center">
+  <img src="docs/screenshots/paint-grid-settings.png" alt="Paint by Numbers grid settings panel" width="320">
+</p>
 
 **2a. Canvas size and colors.** Enter the canvas width, height, and unit. The
 processor detects the dominant colors; adjust **Colors**, **Map style**,
 **Columns/Rows** (default 50 × 50, or `0` for auto), and **Smoothing** until the
 map reads well.
 
-**2b. Numbered map.** The grid or freeform map shows the color regions and the
-number to paint inside each one. Freeform layers thinner source detail over
-smaller regions.
+**2b. Numbered map.** Right now I'm only using grid mode. Every region stays
+inside a rectangle, so the whole template can be mapped with a ruler. Each region
+carries the number of the color to paint inside it.
 
-**2c. Palette.** Each swatch shows its hex value, RGB value, and coverage. The
-palette is hidden by default but is always printed on the saved worksheet.
+**2c. Palette.** Use the ← / → arrows to switch between the map and the palette.
+Each swatch shows its hex value, RGB value, coverage, and the number it belongs
+to. That makes it possible to pick markers or paints before starting:
 
-**2d. Worksheet.** Save the PNG, which includes the map, numbers, and palette
-legend. Open it fullscreen for a closer look, or use **Open overlay in AR** to
-project the transparent outline/number layer instead.
+<p align="center">
+  <img src="docs/screenshots/paint-palette.png" alt="Paint by Numbers palette with hex codes and coverage" width="320">
+</p>
 
-<table>
-  <tr>
-    <td align="center"><img src="docs/screenshots/04-help.png" alt="Paint by Numbers control guide" width="320"><br><b>Control guide</b></td>
-    <td align="center"><img src="docs/screenshots/05-fullscreen.png" alt="Fullscreen worksheet preview" width="320"><br><b>Fullscreen worksheet</b></td>
-  </tr>
-</table>
+**2d. Print it or project it.** Save the PNG to print the template, or tap **Open
+overlay in AR** to project the same numbered map onto your canvas. That's the
+handoff between the two features: Paint by Numbers makes the plan, and AR Image
+Projection puts it on the paper.
 
 **2e. Still wonky.** The rectangular grid is the main limitation. It assumes the
 drawing fits a box and leans on clean lines measured with a ruler. Real objects
