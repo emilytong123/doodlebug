@@ -14,7 +14,8 @@ phone. Trace the lines, then paint or color them in. The web build keeps the
 outline fixed on screen, so prop the phone up.
 
 It can also turn a photo into a paint-by-numbers worksheet: the app picks out the
-main colors and numbers every region, so you know which paint goes where.
+main colors and numbers every region, so you know which paint goes where. That
+feature works, but it's still wonky.
 
 > **This project is 100% vibe coded.** I built it with
 > [OpenCode](https://opencode.ai) by describing what I wanted in plain English,
@@ -56,116 +57,126 @@ outline, which I projected onto the canvas so I could check the placement before
 committing to paint. Then I traced, painted, and shaded it. Up close it reads as
 a duck; from the right angle, the illusion works.
 
-### Plan, then act
-
-I use the same process for art that I use for technical projects: **plan first,
-then act**.
-
-Planning means studying the reference, measuring the canvas, and lining
-everything up with a ruler and DoodleBug before any paint goes down. Acting is
-the painting itself. The alignment takes time, but it means I'm not correcting
-proportions halfway through.
-
-The loop is the same one I use for software: understand the problem, write down
-the plan ([`plans/`](plans/README.md)), do the work, check the result. That
-preparation is what makes the finished pieces hold together.
-
-## Two builds, one idea
-
-Start on the feature chooser: turn any picture into a paint-by-numbers worksheet,
-or project a reference image onto paper and trace it in AR.
-
-| Build | Folder | What it is | Best for |
-| --- | --- | --- | --- |
-| **Web app** | `web/` | Zero-install PWA — camera + overlay in Safari | Trying it in 30 seconds |
-| **iOS app** | `ios/` | SwiftUI + ARKit, true world tracking | Real tracing; the drawing stays on the paper when you move |
-
-## Screenshots
-
-The web build is shown below; the iOS build mirrors the same chooser, worksheet
-pages, palette, help and fullscreen preview.
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/screenshots/01-chooser.png" alt="DoodleBug feature chooser" width="320"><br><b>Feature chooser</b></td>
-    <td align="center"><img src="docs/screenshots/02-paint-map.png" alt="Paint by Numbers canvas map" width="320"><br><b>Canvas map</b></td>
-    <td align="center"><img src="docs/screenshots/03-palette.png" alt="Detected paint palette" width="320"><br><b>Palette page</b></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/04-help.png" alt="Paint by Numbers help" width="320"><br><b>Control guide</b></td>
-    <td align="center"><img src="docs/screenshots/05-fullscreen.png" alt="Fullscreen worksheet preview" width="320"><br><b>Fullscreen worksheet</b></td>
-    <td align="center"><img src="docs/screenshots/06-ar-start.png" alt="AR projection start page" width="320"><br><b>AR start</b></td>
-  </tr>
-</table>
-
-## What you get
-
-- **Feature chooser** — a two-card home screen: Paint by Numbers and AR Image
-  Projection. Each card has its own BUG-shaped summary and a purpose-built mark:
-  a full square with two dots for Paint, and a square with one full sine-wave
-  mouth stroke for AR.
-- **Paint by Numbers** — upload a photo, enter your canvas size, detect the main
-  hex/RGB colors, and get a numbered grid or freeform map with ruler ticks.
-  Freeform layers thin source detail over smaller colored regions, with visible
-  numbers on each region. The arrows show the page they open (Palette ↔ Canvas
-  map); the palette is hidden by default but always printed on the saved
-  worksheet. View the sheet fullscreen, save the PNG, or hand the transparent
-  overlay straight to AR.
-- **Outline** — clean line art: dark source lines plus soft edges for pale shapes.
-- **Grayscale** — the photo desaturated, with a Contrast slider for shading.
-- **Color** — the untouched photo for colour reference.
-- **Place, then fit** — tap the paper (or press **Place**) any time; drag, pinch
-  and twist to fit, or use the circular arrow pad for 2 cm nudges that follow the
-  screen directions.
-- **Freeze** (top bar, snowflake) — the outline stays put in the room while you
-  slide the paper underneath it. Placement gestures pause until you unfreeze.
-- **Lock** (top bar) — the outline pins to the screen and the HUD tucks away, so
-  nothing nudges it while you draw. The camera stays live behind it; tap
-  **Unlock** to get the controls back.
-- **Clear** — lifts the picture off the canvas but keeps it loaded, so tapping
-  the paper or pressing **Place** puts the same one back. Use the back arrow to
-  return home and choose a different picture.
-- **Minimal controls** — a gold chevron minimises the panel, leaving one small
-  button to bring it back; **?** opens a numbered walkthrough.
-- Everything is processed on the device. Nothing is uploaded.
+Both pieces came from the same preparation: study the reference, line it up with
+a ruler and DoodleBug, commit to the lines, then paint. That preparation is what
+makes the finished pieces hold together.
 
 ## How it works
 
-### Paint by Numbers
+DoodleBug's main feature is **AR Image Projection** — that's what I used for the
+paintings above. I'm also building **Paint by Numbers**, which is a work in
+progress. The app opens on a chooser with one card for each feature:
 
-1. On the chooser, tap **Paint by Numbers** and choose an image.
-2. Enter your canvas width/height and unit. Square and rectangular canvases both
-   work. The processor detects the dominant colors; adjust **Colors**, **Map
-   style**, **Columns/Rows** (default 50 × 50; `0` means auto-detect) and
-   **Smoothing** until the map reads well.
-3. Preview the numbered map, open it fullscreen, or use the ← / → arrows to jump
-   to the page named in the middle (Palette ↔ Canvas map). The palette shows hex,
-   RGB and coverage. Save the worksheet PNG — it always
-   includes the map, numbers and palette legend — or tap **Open overlay in AR** to
-   project the transparent outline/number layer instead. The AR back arrow
-   returns here with your image and settings intact.
-4. **How to use Paint by Numbers** at the bottom explains every control,
-   including **Light color fills**. Everything stays on the device; no image is
-   uploaded.
+<p align="center">
+  <img src="docs/screenshots/01-chooser.png" alt="DoodleBug feature chooser" width="320">
+</p>
 
-### AR Image Projection
+From there the two paths diverge:
 
-1. On the chooser, tap **AR Image Projection**, then choose a photo or take a
-   new one.
-2. Pick a mode: **Outline**, **Grayscale**, or **Color**.
-3. Point the camera at the surface you'll draw on.
-4. Tap the paper to place the outline, then drag / pinch / twist to fit it (the
-   circular pad nudges it up/down/left/right, matching the screen). Use
-   **Opacity** so your pencil still shows through.
-5. Use **Freeze** to slide the paper under a still outline, then **Lock** to pin
-   the outline to the screen for drawing.
-6. Draw. Tap the paper again to re-place, press **Clear** to lift the picture off
-   the canvas (the same picture can go straight back), or use the back arrow to
-   choose a different feature.
+```mermaid
+flowchart TD
+    A[Feature chooser] --> B[AR Image Projection]
+    A --> C[Paint by Numbers]
+    B --> D[Choose or take a photo]
+    D --> E[Outline · Grayscale · Color]
+    E --> F[Place and fit on paper]
+    F --> G[Freeze, lock, and trace]
+    C --> H[Upload a photo]
+    H --> I[Canvas size and colors]
+    I --> J[Numbered map and palette]
+    J --> K[Save worksheet or project in AR]
+```
 
-A stand (or propped phone) plus even, overhead light gives the best result. On
-iOS the outline is anchored in 3D, so it stays on the page even as you move your
-head; the web version overlays in screen space, so keep the phone still.
+### 1. AR Image Projection
+
+This is the path I use for real drawings. You pick a photo or take a new one,
+choose how much detail you want, then place the outline on the paper.
+
+<p align="center">
+  <img src="docs/screenshots/06-ar-start.png" alt="AR projection start page" width="320">
+</p>
+
+**1a. Three modes.** **Outline** keeps the dark source lines and adds a soft edge
+pass so pale shapes still get a contour. **Grayscale** drops the color and gives
+you a **Contrast** slider for shading. **Color** is the untouched photo for
+reference.
+
+**1b. Place, then fit.** Tap the paper or press **Place** any time. Drag, pinch,
+and twist to fit the outline, or use the circular arrow pad for 2 cm nudges that
+follow the screen directions. **Opacity** lets your pencil show through.
+
+**1c. Freeze.** The snowflake button leaves the outline fixed in the room while
+you slide the paper underneath it. Placement gestures pause until you unfreeze.
+
+**1d. Lock.** The lock pins the outline to the screen and hides the HUD so
+nothing moves while you draw. The camera stays live behind it; tap **Unlock** to
+get the controls back.
+
+**1e. Clear and reset.** **Clear** lifts the picture off the canvas but keeps it
+loaded, so tapping the paper or pressing **Place** puts the same one back. The
+back arrow returns to the chooser to pick a different picture.
+
+**1f. Small controls.** A gold chevron minimizes the panel to one small button;
+**?** opens a numbered walkthrough. Everything is processed on the device.
+
+On iOS the outline is anchored in 3D, so it stays on the page as you move your
+head. The web build keeps it fixed in screen space, so keep the phone still.
+
+### 2. Paint by Numbers
+
+This is the feature that is still wonky. It turns a photo into a numbered map and
+a palette so you can paint each region with a known color. It works best on
+blocky, poster-like images; organic artwork and fine detail still need work.
+
+The ← / → arrows switch between the canvas map and the palette, and the middle of
+the header names the page you're on.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/02-paint-map.png" alt="Paint by Numbers canvas map" width="320"><br><b>Canvas map</b></td>
+    <td align="center"><img src="docs/screenshots/03-palette.png" alt="Detected paint palette" width="320"><br><b>Palette</b></td>
+  </tr>
+</table>
+
+**2a. Canvas size and colors.** Enter the canvas width, height, and unit. The
+processor detects the dominant colors; adjust **Colors**, **Map style**,
+**Columns/Rows** (default 50 × 50, or `0` for auto), and **Smoothing** until the
+map reads well.
+
+**2b. Numbered map.** The grid or freeform map shows the color regions and the
+number to paint inside each one. Freeform layers thinner source detail over
+smaller regions.
+
+**2c. Palette.** Each swatch shows its hex value, RGB value, and coverage. The
+palette is hidden by default but is always printed on the saved worksheet.
+
+**2d. Worksheet.** Save the PNG, which includes the map, numbers, and palette
+legend. Open it fullscreen for a closer look, or use **Open overlay in AR** to
+project the transparent outline/number layer instead.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/04-help.png" alt="Paint by Numbers control guide" width="320"><br><b>Control guide</b></td>
+    <td align="center"><img src="docs/screenshots/05-fullscreen.png" alt="Fullscreen worksheet preview" width="320"><br><b>Fullscreen worksheet</b></td>
+  </tr>
+</table>
+
+**2e. Still wonky.** The rectangular grid is the main limitation. It assumes the
+drawing fits a box and leans on clean lines measured with a ruler. Real objects
+and real drawings don't always cooperate.
+
+### What's next: freeform shapes
+
+The next biggest step is moving from the rectangular space — clean lines, grid
+cells, ruler measurements — into freeform shapes. That applies to both sides of
+the project:
+
+- **DoodleBug:** maps and overlays that follow the actual contour of an object,
+  not a box around it.
+- **My drawing:** getting better at curves, organic edges, and shapes that are
+  not rectangles.
+
+That's the next problem to solve.
 
 ## Quick start
 
@@ -218,26 +229,28 @@ screen, and `-probe-camera` logs the ARKit camera formats and zoom range. See
 
 ## Repo layout
 
-```
-web/                    static web app (no build step)
-  index.html            shell + chooser, AR setup and Paint by Numbers screens
-  app.js                screen flow, camera, overlay processing, gestures
-  paint.js              on-device palette extraction, map/legend/overlay rendering
-  styles.css            UI
-  manifest.webmanifest, sw.js, icons/
-  tools/make-icons.mjs  regenerates web icons + the iOS app icon and brand mark
-ios/
-  project.yml           XcodeGen spec
-  DoodleBug.xcodeproj
-  DoodleBug/
-    AppModel.swift              screen flow + async image regeneration
-    ImageProcessing.swift       Core Image outline / grayscale pipelines
-    PaintByNumbersProcessing.swift palette, grid map, worksheet + overlay render
-    ARSceneController.swift     ARKit session, plane anchoring, gestures, torch
-    ARViewContainer.swift       UIViewRepresentable bridge
-    Views/                      Chooser, ARStart, PaintByNumbers, Trace, Root
-    Support/                    theme, BugMark, buttons, HUD, help, camera picker
-plans/                  design notes for each feature round (+ backlog)
+```text
+DoodleBug/
+├── web/                          static web app, no build step
+│   ├── index.html                chooser, AR setup, Paint by Numbers screens
+│   ├── app.js                    screen flow, camera, overlay, gestures
+│   ├── paint.js                  palette extraction, map/worksheet rendering
+│   ├── styles.css                UI
+│   └── tools/make-icons.mjs      regenerates web + iOS icons and brand mark
+├── ios/                          native SwiftUI + ARKit app
+│   ├── project.yml               XcodeGen spec
+│   └── DoodleBug/
+│       ├── AppModel.swift        screen flow + async image regeneration
+│       ├── ImageProcessing.swift outline / grayscale pipelines
+│       ├── PaintByNumbersProcessing.swift
+│       │                         palette, map, worksheet, overlay rendering
+│       ├── ARSceneController.swift
+│       │                         ARKit session, anchoring, gestures, torch
+│       ├── Views/                Chooser, ARStart, PaintByNumbers, Trace, Root
+│       └── Support/              theme, marks, buttons, HUD, help, camera picker
+├── docs/screenshots/             images used in this README
+├── real-world-use/               photos of finished drawings made with DoodleBug
+└── plans/                        design notes written before each feature round
 ```
 
 ## Design plans
@@ -277,7 +290,12 @@ images map best; organic artwork usually reads better in **Freeform**.
 
 ## License
 
-[MIT](LICENSE) © 2026 Emily Tong. Use it, change it, share it.
+DoodleBug is [MIT licensed](LICENSE). The copyright notice is:
 
-Minecraft is a trademark of Mojang Studios. DoodleBug is a personal fan project
-and is not affiliated with or endorsed by Mojang or Microsoft.
+> Copyright (c) 2026 Emily Tong
+
+You can use, change, and share the code as long as that notice stays with it.
+
+Minecraft is a trademark of Mojang Studios. SpongeBob SquarePants is a trademark
+of Nickelodeon and Paramount. DoodleBug is a personal project and is not
+affiliated with or endorsed by Mojang, Microsoft, Nickelodeon, or Paramount.
