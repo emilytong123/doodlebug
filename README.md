@@ -64,9 +64,10 @@ like a duck; from the right spot the shape plays with your eyes.
 I work on art the same way I work on technical projects: **plan first, then act**.
 
 The plan is the unglamorous part. I study the reference, measure the canvas, and
-spend a long time lining everything up with a ruler and DoodleBug before any
-paint touches the surface. The act is the painting itself. Because the plan is
-solid, the act is fun instead of stressful.
+painstakingly line everything up with a ruler and DoodleBug before any paint
+touches the surface. The act is the painting itself. Because the plan is solid,
+the act is fun instead of stressful — and that extra time lining things up is
+what makes the finished piece look effortless.
 
 It's the same loop I use for software — understand the problem, write down the
 plan (that's what [`plans/`](plans/README.md) is), do the work, check the result
