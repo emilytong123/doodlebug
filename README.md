@@ -1,33 +1,30 @@
 # DoodleBug
 
-**Turn any picture into something you can trace on real paper — with your phone as the light table.**
+**An AR tracing app that brings a plan-then-act workflow to drawing and painting.**
 
-Have you ever tried to draw something and thought, "This would look so much
-better if I could just trace it"? That's DoodleBug.
+I use a plan-then-act approach on technical projects: understand the problem,
+write down a plan, do the work, then check the result. I wanted to apply the same
+process to art, where getting the proportions and placement right before paint
+goes down makes the rest much easier.
 
-Point your phone at a piece of paper, pick a picture — a duck, a logo, a Minecraft
-sign — and DoodleBug lays a faint outline of that picture right on top of the
-paper. In the iOS app the outline is anchored to the paper, so it stays put when
-you move the phone: invisible tracing paper. Follow the lines with a pencil, then
-paint or color them in. No printer, projector, or special paper required. (The
-web build keeps the outline fixed on the screen instead, so prop the phone up.)
+DoodleBug is the tool I built for that. Point your phone at paper, pick a
+reference image, and the app projects an outline onto the surface. In the iOS app
+the outline is anchored to the paper, so it stays in place when you move the
+phone. Trace the lines, then paint or color them in. The web build keeps the
+outline fixed on screen, so prop the phone up.
 
 It can also turn a photo into a paint-by-numbers worksheet: the app picks out the
-main colors and numbers every region, so you know exactly which paint goes where.
+main colors and numbers every region, so you know which paint goes where.
 
-I built it because I wanted to trace things, and because the AR in Pokémon Go
-felt like magic. DoodleBug is that magic, but for making art.
-
-> **Heads-up: this project is 100% vibe coded.** Every line was written by
-> [OpenCode](https://opencode.ai) from plain-English prompts. I decided what to
-> build, tested it on a real iPhone and in Safari, and kept iterating. The
-> [`plans/`](plans/README.md) folder is the paper trail: each feature was written
-> down before the code changed.
+> **This project is 100% vibe coded.** I built it with
+> [OpenCode](https://opencode.ai) by describing what I wanted in plain English,
+> testing on a real iPhone and in Safari, and iterating. The
+> [`plans/`](plans/README.md) folder documents each feature before the code
+> changed.
 
 ## Made with DoodleBug
 
-These aren't mockups. I used DoodleBug on my phone to plan and place both pieces,
-then painted them by hand.
+Both pieces below were planned and placed with DoodleBug, then painted by hand.
 
 ### Minecraft sign
 
@@ -56,22 +53,22 @@ filled them in.
 
 For the duck, I started with a stock photo. DoodleBug reduced it to a clean
 outline, which I projected onto the canvas so I could check the placement before
-committing to paint. Then I traced, painted, and shaded it. Up close it looks
-like a duck; from the right spot the shape plays with your eyes.
+committing to paint. Then I traced, painted, and shaded it. Up close it reads as
+a duck; from the right angle, the illusion works.
 
 ### Plan, then act
 
-I work on art the same way I work on technical projects: **plan first, then act**.
+I use the same process for art that I use for technical projects: **plan first,
+then act**.
 
-The plan is the unglamorous part. I study the reference, measure the canvas, and
-painstakingly line everything up with a ruler and DoodleBug before any paint
-touches the surface. The act is the painting itself. Because the plan is solid,
-the act is fun instead of stressful — and that extra time lining things up is
-what makes the finished piece look effortless.
+Planning means studying the reference, measuring the canvas, and lining
+everything up with a ruler and DoodleBug before any paint goes down. Acting is
+the painting itself. The alignment takes time, but it means I'm not correcting
+proportions halfway through.
 
-It's the same loop I use for software — understand the problem, write down the
-plan (that's what [`plans/`](plans/README.md) is), do the work, check the result
-— and it turns out it works on canvas too.
+The loop is the same one I use for software: understand the problem, write down
+the plan ([`plans/`](plans/README.md)), do the work, check the result. That
+preparation is what makes the finished pieces hold together.
 
 ## Two builds, one idea
 
