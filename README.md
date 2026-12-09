@@ -23,52 +23,17 @@ feature works, but it's still wonky.
 > [`plans/`](plans/README.md) folder documents each feature before the code
 > changed.
 
-## Made with DoodleBug
-
-Both pieces below were planned and placed with DoodleBug, then painted by hand.
-
-### Minecraft sign
-
-<table>
-  <tr>
-    <td align="center"><img src="real-world-use/minecraft-sign/minecraft-sign-reference.jpg" alt="Minecraft sign reference screenshot" width="300"><br><b>1. Reference</b><br><sub>The sign as it looks in Minecraft</sub></td>
-    <td align="center"><img src="real-world-use/minecraft-sign/minecraft-sign-ar-overlay.jpg" alt="DoodleBug projecting the sign lettering onto a painted canvas" width="300"><br><b>2. DoodleBug overlay</b><br><sub>Lettering projected on the painted wood panel</sub></td>
-    <td align="center"><img src="real-world-use/minecraft-sign/minecraft-sign-finished.jpg" alt="Finished hand-painted Minecraft sign" width="300"><br><b>3. Finished sign</b><br><sub>Traced, then painted by hand</sub></td>
-  </tr>
-</table>
-
-I started with a screenshot of the sign in Minecraft. I painted the wood-panel
-background on a real canvas, then used DoodleBug to project the lettering on top.
-In the app I could resize and rotate the text and tweak **Detail** until the
-edges were easy to follow. I lined it up with a ruler, traced the letters, and
-filled them in.
-
-### Duck optical illusion
-
-<table>
-  <tr>
-    <td align="center"><img src="real-world-use/duck-drawing/duck-ar-outline.jpeg" alt="DoodleBug projecting a duck outline onto a blank canvas" width="400"><br><b>1. DoodleBug outline</b><br><sub>A stock duck photo, reduced to an outline on the canvas</sub></td>
-    <td align="center"><img src="real-world-use/duck-drawing/duck-finished.jpeg" alt="Finished hand-painted duck optical illusion" width="400"><br><b>2. Finished drawing</b><br><sub>An optical illusion that works from the right angle</sub></td>
-  </tr>
-</table>
-
-For the duck, I started with a stock photo. DoodleBug reduced it to a clean
-outline, which I projected onto the canvas so I could check the placement before
-committing to paint. Then I traced, painted, and shaded it. Up close it reads as
-a duck; from the right angle, the illusion works.
-
-Both pieces came from the same preparation: study the reference, line it up with
-a ruler and DoodleBug, commit to the lines, then paint. That preparation is what
-makes the finished pieces hold together.
+Want to see it working before reading the details? Jump to
+[what I made with DoodleBug](#made-with-doodlebug).
 
 ## How it works
 
-DoodleBug's main feature is **AR Image Projection** — that's what I used for the
-paintings above. I'm also building **Paint by Numbers**, which is a work in
-progress. The app opens on a chooser with one card for each feature:
+DoodleBug's main feature is **AR Image Projection** — that's what I use for real
+drawings. I'm also building **Paint by Numbers**, which is a work in progress. The
+app opens on a chooser with one card for each feature:
 
 <p align="center">
-  <img src="docs/screenshots/01-chooser.png" alt="DoodleBug feature chooser" width="320">
+  <img src="docs/screenshots/01-homescreen.png" alt="DoodleBug homescreen with the AR Image Projection and Paint by Numbers cards" width="320">
 </p>
 
 From there the two paths diverge:
@@ -285,6 +250,44 @@ the worksheet is a normal PNG download.
 **The numbered map is too noisy.** Lower **Colors**, increase **Smoothing**, or
 set **Columns/Rows** manually instead of auto-detection. Blocky/poster-like
 images map best; organic artwork usually reads better in **Freeform**.
+
+## Made with DoodleBug
+
+Both pieces below were planned and placed with DoodleBug, then painted by hand.
+
+### Minecraft sign
+
+<table>
+  <tr>
+    <td align="center"><img src="real-world-use/minecraft-sign/minecraft-sign-reference.jpg" alt="Minecraft sign reference screenshot" width="300"><br><b>1. Reference</b><br><sub>The sign as it looks in Minecraft</sub></td>
+    <td align="center"><img src="real-world-use/minecraft-sign/minecraft-sign-ar-overlay.jpg" alt="DoodleBug projecting the sign lettering onto a painted canvas" width="300"><br><b>2. DoodleBug overlay</b><br><sub>Lettering projected on the painted wood panel</sub></td>
+    <td align="center"><img src="real-world-use/minecraft-sign/minecraft-sign-finished.jpg" alt="Finished hand-painted Minecraft sign" width="300"><br><b>3. Finished sign</b><br><sub>Traced, then painted by hand</sub></td>
+  </tr>
+</table>
+
+I started with a screenshot of the sign in Minecraft. I painted the wood-panel
+background on a real canvas, then used DoodleBug to project the lettering on top.
+In the app I could resize and rotate the text and tweak **Detail** until the
+edges were easy to follow. I lined it up with a ruler, traced the letters, and
+filled them in.
+
+### Duck optical illusion
+
+<table>
+  <tr>
+    <td align="center"><img src="real-world-use/duck-drawing/duck-ar-outline.jpeg" alt="DoodleBug projecting a duck outline onto a blank canvas" width="400"><br><b>1. DoodleBug outline</b><br><sub>A stock duck photo, reduced to an outline on the canvas</sub></td>
+    <td align="center"><img src="real-world-use/duck-drawing/duck-finished.jpeg" alt="Finished hand-painted duck optical illusion" width="400"><br><b>2. Finished drawing</b><br><sub>An optical illusion that works from the right angle</sub></td>
+  </tr>
+</table>
+
+For the duck, I started with a stock photo. DoodleBug reduced it to a clean
+outline, which I projected onto the canvas so I could check the placement before
+committing to paint. Then I traced, painted, and shaded it. Up close it reads as
+a duck; from the right angle, the illusion works.
+
+Both pieces came from the same preparation: study the reference, line it up with
+a ruler and DoodleBug, commit to the lines, then paint. That preparation is what
+makes the finished pieces hold together.
 
 ## License
 
