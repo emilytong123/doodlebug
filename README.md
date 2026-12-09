@@ -1,10 +1,80 @@
 # DoodleBug
 
-**Augmented Reality to help you turn doodles into art.**
+**Turn any picture into something you can trace on real paper — with your phone as the light table.**
+
+Have you ever tried to draw something and thought, "This would look so much
+better if I could just trace it"? That's DoodleBug.
+
+Point your phone at a piece of paper, pick a picture — a duck, a logo, a Minecraft
+sign — and DoodleBug lays a faint outline of that picture right on top of the
+paper. Move the phone and the outline stays put, like invisible tracing paper.
+Follow the lines with a pencil, then paint or color them in. No printer,
+projector, or special paper required.
+
+It can also turn a photo into a paint-by-numbers worksheet: the app picks out the
+main colors and numbers every region, so you know exactly which paint goes where.
+
+I built it because I wanted to trace things, and because the AR in Pokémon Go
+felt like magic. DoodleBug is that magic, but for making art.
+
+> **Heads-up: this project is 100% vibe coded.** Every line was written by
+> [OpenCode](https://opencode.ai) from plain-English prompts. I decided what to
+> build, tested it on a real iPhone and in Safari, and kept iterating. The
+> [`plans/`](plans/README.md) folder is the paper trail: each feature was written
+> down before the code changed.
+
+## Made with DoodleBug
+
+These aren't mockups. I used DoodleBug on my phone to plan and place both pieces,
+then painted them by hand.
+
+### Minecraft sign
+
+<table>
+  <tr>
+    <td align="center"><img src="real-world-use/minecraft-sign/minecraft-sign-reference-photo.JPG" alt="Minecraft sign reference screenshot" width="300"><br><b>1. Reference</b><br><sub>The sign as it looks in Minecraft</sub></td>
+    <td align="center"><img src="real-world-use/minecraft-sign/doodlebug-minecraft-sign-over-background.jpg" alt="DoodleBug projecting the sign lettering onto a painted canvas" width="300"><br><b>2. DoodleBug overlay</b><br><sub>Lettering projected on the painted wood panel</sub></td>
+    <td align="center"><img src="real-world-use/minecraft-sign/finished-sign.JPG" alt="Finished hand-painted Minecraft sign" width="300"><br><b>3. Finished sign</b><br><sub>Traced, then painted by hand</sub></td>
+  </tr>
+</table>
+
+I started with a screenshot of the sign in Minecraft. I painted the wood-panel
+background on a real canvas, then used DoodleBug to project the lettering on top.
+In the app I could resize and rotate the text and tweak **Detail** until the
+edges were easy to follow. I lined it up with a ruler, traced the letters, and
+filled them in.
+
+### Duck optical illusion
+
+<table>
+  <tr>
+    <td align="center"><img src="real-world-use/duck-drawing/background-with-doodlebug.jpeg" alt="DoodleBug projecting a duck outline onto a blank canvas" width="400"><br><b>1. DoodleBug outline</b><br><sub>A stock duck photo, reduced to an outline on the canvas</sub></td>
+    <td align="center"><img src="real-world-use/duck-drawing/finished-duck-drawing.jpeg" alt="Finished hand-painted duck optical illusion" width="400"><br><b>2. Finished drawing</b><br><sub>An optical illusion that works from the right angle</sub></td>
+  </tr>
+</table>
+
+For the duck, I started with a stock photo. DoodleBug reduced it to a clean
+outline, which I projected onto the canvas so I could check the placement before
+committing to paint. Then I traced, painted, and shaded it. Up close it looks
+like a duck; from the right spot the shape plays with your eyes.
+
+### Plan, then act
+
+I work on art the same way I work on technical projects: **plan first, then act**.
+
+The plan is the unglamorous part. I study the reference, measure the canvas, and
+spend a long time lining everything up with a ruler and DoodleBug before any
+paint touches the surface. The act is the painting itself. Because the plan is
+solid, the act is fun instead of stressful.
+
+It's the same loop I use for software — understand the problem, write down the
+plan (that's what [`plans/`](plans/README.md) is), do the work, check the result
+— and it turns out it works on canvas too.
+
+## Two builds, one idea
 
 Start on the feature chooser: turn any picture into a paint-by-numbers worksheet,
-or project a reference image onto paper and trace it in AR. Two builds of the
-same idea:
+or project a reference image onto paper and trace it in AR.
 
 | Build | Folder | What it is | Best for |
 | --- | --- | --- | --- |
@@ -205,3 +275,10 @@ the worksheet is a normal PNG download.
 **The numbered map is too noisy.** Lower **Colors**, increase **Smoothing**, or
 set **Columns/Rows** manually instead of auto-detection. Blocky/poster-like
 images map best; organic artwork usually reads better in **Freeform**.
+
+## License
+
+[MIT](LICENSE) © 2026 Emily Tong. Use it, change it, share it.
+
+Minecraft is a trademark of Mojang Studios. DoodleBug is a personal fan project
+and is not affiliated with or endorsed by Mojang or Microsoft.
