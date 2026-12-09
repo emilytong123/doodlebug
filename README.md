@@ -240,14 +240,12 @@ DoodleBug/
 ├── ios/                          native SwiftUI + ARKit app
 │   ├── project.yml               XcodeGen spec
 │   └── DoodleBug/
-│       ├── AppModel.swift        screen flow + async image regeneration
-│       ├── ImageProcessing.swift outline / grayscale pipelines
-│       ├── PaintByNumbersProcessing.swift
-│       │                         palette, map, worksheet, overlay rendering
-│       ├── ARSceneController.swift
-│       │                         ARKit session, anchoring, gestures, torch
-│       ├── Views/                Chooser, ARStart, PaintByNumbers, Trace, Root
-│       └── Support/              theme, marks, buttons, HUD, help, camera picker
+│       ├── AppModel.swift        screen flow + image regeneration
+│       ├── ImageProcessing.swift outline / grayscale
+│       ├── PaintByNumbersProcessing.swift  palette + map
+│       ├── ARSceneController.swift         ARKit + gestures
+│       ├── Views/                chooser, AR, paint, trace screens
+│       └── Support/              theme, marks, buttons, HUD, help
 ├── docs/screenshots/             images used in this README
 ├── real-world-use/               photos of finished drawings made with DoodleBug
 └── plans/                        design notes written before each feature round
