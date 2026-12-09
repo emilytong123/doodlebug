@@ -58,7 +58,7 @@ This is the path I use for real drawings. You pick a photo or take a new one,
 choose how much detail you want, then place the outline on the paper.
 
 <p align="center">
-  <img src="docs/screenshots/06-ar-start.png" alt="AR projection start page" width="320">
+  <img src="docs/screenshots/ar-start.png" alt="AR Image Projection start screen" width="320">
 </p>
 
 **1a. Three modes.** **Outline** keeps the dark source lines and adds a soft edge
@@ -92,6 +92,12 @@ head. The web build keeps it fixed in screen space, so keep the phone still.
 This is the feature that is still wonky. It turns a photo into a numbered map and
 a palette so you can paint each region with a known color. It works best on
 blocky, poster-like images; organic artwork and fine detail still need work.
+
+The start screen is where you choose a photo and enter the canvas size:
+
+<p align="center">
+  <img src="docs/screenshots/paint-start.png" alt="Paint by Numbers start screen with canvas size and photo controls" width="320">
+</p>
 
 The ← / → arrows switch between the canvas map and the palette, and the middle of
 the header names the page you're on.
