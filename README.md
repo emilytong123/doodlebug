@@ -7,9 +7,10 @@ better if I could just trace it"? That's DoodleBug.
 
 Point your phone at a piece of paper, pick a picture — a duck, a logo, a Minecraft
 sign — and DoodleBug lays a faint outline of that picture right on top of the
-paper. Move the phone and the outline stays put, like invisible tracing paper.
-Follow the lines with a pencil, then paint or color them in. No printer,
-projector, or special paper required.
+paper. In the iOS app the outline is anchored to the paper, so it stays put when
+you move the phone: invisible tracing paper. Follow the lines with a pencil, then
+paint or color them in. No printer, projector, or special paper required. (The
+web build keeps the outline fixed on the screen instead, so prop the phone up.)
 
 It can also turn a photo into a paint-by-numbers worksheet: the app picks out the
 main colors and numbers every region, so you know exactly which paint goes where.
