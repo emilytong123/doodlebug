@@ -31,9 +31,9 @@ Both pieces below were planned and placed with DoodleBug, then painted by hand.
 
 <table>
   <tr>
-    <td align="center"><img src="real-world-use/minecraft-sign/minecraft-sign-reference-photo.JPG" alt="Minecraft sign reference screenshot" width="300"><br><b>1. Reference</b><br><sub>The sign as it looks in Minecraft</sub></td>
-    <td align="center"><img src="real-world-use/minecraft-sign/doodlebug-minecraft-sign-over-background.jpg" alt="DoodleBug projecting the sign lettering onto a painted canvas" width="300"><br><b>2. DoodleBug overlay</b><br><sub>Lettering projected on the painted wood panel</sub></td>
-    <td align="center"><img src="real-world-use/minecraft-sign/finished-sign.JPG" alt="Finished hand-painted Minecraft sign" width="300"><br><b>3. Finished sign</b><br><sub>Traced, then painted by hand</sub></td>
+    <td align="center"><img src="real-world-use/minecraft-sign/minecraft-sign-reference.jpg" alt="Minecraft sign reference screenshot" width="300"><br><b>1. Reference</b><br><sub>The sign as it looks in Minecraft</sub></td>
+    <td align="center"><img src="real-world-use/minecraft-sign/minecraft-sign-ar-overlay.jpg" alt="DoodleBug projecting the sign lettering onto a painted canvas" width="300"><br><b>2. DoodleBug overlay</b><br><sub>Lettering projected on the painted wood panel</sub></td>
+    <td align="center"><img src="real-world-use/minecraft-sign/minecraft-sign-finished.jpg" alt="Finished hand-painted Minecraft sign" width="300"><br><b>3. Finished sign</b><br><sub>Traced, then painted by hand</sub></td>
   </tr>
 </table>
 
@@ -47,8 +47,8 @@ filled them in.
 
 <table>
   <tr>
-    <td align="center"><img src="real-world-use/duck-drawing/background-with-doodlebug.jpeg" alt="DoodleBug projecting a duck outline onto a blank canvas" width="400"><br><b>1. DoodleBug outline</b><br><sub>A stock duck photo, reduced to an outline on the canvas</sub></td>
-    <td align="center"><img src="real-world-use/duck-drawing/finished-duck-drawing.jpeg" alt="Finished hand-painted duck optical illusion" width="400"><br><b>2. Finished drawing</b><br><sub>An optical illusion that works from the right angle</sub></td>
+    <td align="center"><img src="real-world-use/duck-drawing/duck-ar-outline.jpeg" alt="DoodleBug projecting a duck outline onto a blank canvas" width="400"><br><b>1. DoodleBug outline</b><br><sub>A stock duck photo, reduced to an outline on the canvas</sub></td>
+    <td align="center"><img src="real-world-use/duck-drawing/duck-finished.jpeg" alt="Finished hand-painted duck optical illusion" width="400"><br><b>2. Finished drawing</b><br><sub>An optical illusion that works from the right angle</sub></td>
   </tr>
 </table>
 
